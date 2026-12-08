@@ -237,8 +237,8 @@ const evolution = (v: number): string => (v > 0 ? '+' : v < 0 ? '−' : '') + fo
         <PictoGrid info={methode('caf_foyers')}
           shape="maison"
           count={caf.part_menages}
-          label={`ménages luynois touchent au moins une prestation de la CAF. ${formatNumber(Math.round(caf.part_menages_37))} sur 100 en Indre-et-Loire.`}
-          ariaLabel={`Environ ${formatNumber(caf.part_menages, 1)} % des ménages luynois touchent au moins une prestation de la CAF, contre ${formatNumber(caf.part_menages_37, 1)} % en Indre-et-Loire.`}
+          label={`ménages luynois touchaient au moins une prestation de la CAF en décembre ${caf.annee} (environ). ${formatNumber(Math.round(caf.part_menages_37))} sur 100 en Indre-et-Loire.`}
+          ariaLabel={`Environ ${formatNumber(caf.part_menages, 1)} % des ménages luynois touchaient en décembre ${caf.annee} au moins une prestation de la CAF, contre ${formatNumber(caf.part_menages_37, 1)} % en Indre-et-Loire.`}
         />
       </div>
     </div>

@@ -857,7 +857,7 @@ const METHODES = {
   caf_foyers: {
     titre: 'Foyers allocataires de la CAF',
     source: CAF,
-    calcul: `foyers qui touchent au moins une prestation légale de la CAF en décembre (hors allocation de rentrée scolaire), rapportés aux ménages du recensement ${resumeCaf.annee_recensement} (résidences principales, INSEE) ; la CAF arrondit les nombres de foyers à 5 de la commune, et les deux chiffres ne datent pas de la même année : la part est approximative. Classement des ${formatNumber(resumeCaf.nb_communes)} communes d'Indre-et-Loire selon cette part (1 = la plus élevée)`,
+    calcul: `foyers qui touchent au moins une prestation légale de la CAF en décembre (hors allocation de rentrée scolaire), rapportés aux ménages du recensement ${resumeCaf.annee_recensement} (résidences principales, INSEE) ; la CAF arrondit les nombres de foyers à 5 de la commune, et les deux chiffres ne datent pas de la même année : la part est approximative. Classement des ${formatNumber(resumeCaf.nb_communes)} communes d'Indre-et-Loire selon cette part (1 = la plus élevée). Seule la CAF est comptée : les familles du régime agricole (MSA), plus nombreuses dans les communes rurales, n'y figurent pas`,
     millesime: `décembre ${resumeCaf.annee} (ménages : recensement ${resumeCaf.annee_recensement})`,
   },
   caf_prestations: {
