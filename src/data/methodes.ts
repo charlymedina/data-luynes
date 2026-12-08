@@ -515,7 +515,7 @@ const METHODES = {
   eau_conformite: {
     titre: 'Conformité bactériologique',
     source: HUBEAU,
-    calcul: "part des prélèvements d'eau du robinet conformes aux limites sanitaires pour les bactéries, parmi ceux dont la bactériologie a été évaluée (${resumeEau.evalues_bact} sur ${resumeEau.prelevements} prélèvements ; les autres n'ont pas de conclusion bactériologique) ; comparaison : analyses E. coli de tout le département",
+    calcul: `part des prélèvements d'eau du robinet conformes aux limites sanitaires pour les bactéries, parmi ceux dont la bactériologie a été évaluée (${resumeEau.evalues_bact} sur ${resumeEau.prelevements} prélèvements ; les autres n'ont pas de conclusion bactériologique) ; comparaison : analyses E. coli de tout le département`,
     millesime: `${resumeEau.annee_debut}-${resumeEau.annee_fin} (comparaison ${resumeEau.fenetre_debut}-${resumeEau.fenetre_fin})`,
   },
   eau_physico: {

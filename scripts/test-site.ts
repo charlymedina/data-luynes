@@ -96,6 +96,9 @@ async function main(): Promise<void> {
     }
     const mots = texteVisible(html).match(/\b(NaN|undefined|null)\b/g);
     if (mots) erreurs.push(`${page} : texte suspect (${[...new Set(mots)].join(', ')})`);
+    // Gabarit « ${…} » resté tel quel (texte écrit entre guillemets au lieu d'accents graves dans le code).
+    const gabarits = texteVisible(html).match(/\$\{[^}]*\}/g);
+    if (gabarits) erreurs.push(`${page} : variable non remplacée dans le texte (${[...new Set(gabarits)].join(', ')})`);
     for (const extrait of chiffresCollesAuTexte(html)) erreurs.push(`${page} : chiffre collé au texte (espace manquant ?) « ${extrait} »`);
     erreurs.push(...erreursApercu(page, html));
     if (page !== '404.html' && !html.includes('>Sources<')) erreurs.push(`${page} : pas de sources en pied de page`);
