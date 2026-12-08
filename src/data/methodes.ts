@@ -587,7 +587,7 @@ const METHODES = {
   mediatheque_prets: {
     titre: 'Prêts de la médiathèque',
     source: SLL,
-    calcul: "prêts de documents de l'année (livres, CD, DVD…) déclarés par la médiathèque municipale ; « par habitant » = prêts divisés par la population légale de Luynes (API Géo) ; emprunteurs en % = emprunteurs actifs divisés par la même population",
+    calcul: "prêts de documents de l'année (livres, CD, DVD…) déclarés par la médiathèque municipale ; « par habitant » = prêts divisés par la population municipale de Luynes (API Géo) ; emprunteurs en % = emprunteurs actifs divisés par la même population",
     millesime: `enquête ${mediatheque?.annee ?? 'la plus récente'} (année lue dans la description du jeu)`,
   },
   mediatheque_collections: {
@@ -653,7 +653,7 @@ const METHODES = {
   sport_licences: {
     titre: 'Licences sportives',
     source: INJEP,
-    calcul: `licences délivrées aux habitants de Luynes (une personne licenciée dans deux fédérations compte deux fois), divisées par la population légale (${formatNumber(resumeSport.population)} habitants) ; comparaison : toutes les communes d'Indre-et-Loire ; classement : 1ʳᵉ = le plus de licences par habitant, communes sans licence comprises`,
+    calcul: `licences délivrées aux habitants de Luynes (une personne licenciée dans deux fédérations compte deux fois), divisées par la population municipale (${formatNumber(resumeSport.population)} habitants) ; comparaison : toutes les communes d'Indre-et-Loire ; classement : 1ʳᵉ = le plus de licences par habitant, communes sans licence comprises`,
     millesime: String(resumeSport.annee_fin),
   },
   sport_federations: {
@@ -827,7 +827,7 @@ const METHODES = {
   quotidien_dae: {
     titre: 'Défibrillateurs',
     source: GEODAE,
-    calcul: `défibrillateurs fixes en fonctionnement situés à Luynes (doublons signalés par la base et appareils mobiles écartés), pour 1 000 habitants (population légale) ; les communes sans défibrillateur comptent pour 0 dans le classement parmi les ${formatNumber(resumeDae.nb_communes)} communes. La base dépend des déclarations des exploitants : un appareil non déclaré n'y figure pas, et inversement un appareil retiré peut y rester`,
+    calcul: `défibrillateurs fixes en fonctionnement situés à Luynes (doublons signalés par la base et appareils mobiles écartés), pour 1 000 habitants (population municipale) ; les communes sans défibrillateur comptent pour 0 dans le classement parmi les ${formatNumber(resumeDae.nb_communes)} communes. La base dépend des déclarations des exploitants : un appareil non déclaré n'y figure pas, et inversement un appareil retiré peut y rester`,
     millesime: `base consultée en ${formatMonthYear(generatedAt)}`,
   },
   quotidien_dae_acces: {
@@ -839,13 +839,13 @@ const METHODES = {
   quotidien_covoiturage: {
     titre: 'Covoiturage',
     source: RPC,
-    calcul: `trajets effectués en covoiturage par l'intermédiaire de plateformes numériques (couples conducteur/passager enregistrés au registre) dont Luynes est la commune de départ ; ne comprend pas le covoiturage organisé entre connaissances. Les volumes varient beaucoup d'une année à l'autre selon les opérateurs et les incitations : à lire comme un ordre de grandeur. Pour 1 000 habitants : population légale actuelle (${formatNumber(derniereAnneeCovoiturage.trajets_37)} trajets dans le département en ${derniereAnneeCovoiturage.annee})`,
+    calcul: `trajets effectués en covoiturage par l'intermédiaire de plateformes numériques (couples conducteur/passager enregistrés au registre) dont Luynes est la commune de départ ; ne comprend pas le covoiturage organisé entre connaissances. Les volumes varient beaucoup d'une année à l'autre selon les opérateurs et les incitations : à lire comme un ordre de grandeur. Pour 1 000 habitants : population municipale actuelle (${formatNumber(derniereAnneeCovoiturage.trajets_37)} trajets dans le département en ${derniereAnneeCovoiturage.annee})`,
     millesime: `${derniereAnneeCovoiturage.annee} (série depuis 2022)`,
   },
   quotidien_verre: {
     titre: 'Points d\'apport volontaire du verre',
     source: TOURS_OPEN_DATA,
-    calcul: `conteneurs à verre recensés à Luynes ; habitants par point = population légale ÷ nombre de points, comparé à l'ensemble des ${formatNumber(resumeMobilier.verre_nb_communes)} communes de la métropole recensées (${formatNumber(resumeMobilier.verre_points_metropole)} points). Un point peut compter plusieurs conteneurs ; le dernier ramassage ou la taille des conteneurs ne sont pas connus`,
+    calcul: `conteneurs à verre recensés à Luynes ; habitants par point = population municipale ÷ nombre de points, comparé à l'ensemble des ${formatNumber(resumeMobilier.verre_nb_communes)} communes de la métropole recensées (${formatNumber(resumeMobilier.verre_points_metropole)} points). Un point peut compter plusieurs conteneurs ; le dernier ramassage ou la taille des conteneurs ne sont pas connus`,
     millesime: `inventaire consulté en ${formatMonthYear(generatedAt)}`,
   },
   quotidien_mobilier: {
