@@ -162,7 +162,7 @@ Légende granularité : **GPS** (point géolocalisé), **IRIS**, **COM** (commun
 ### 2.12 Éducation (annuaire, effectifs, IPS, brevet)
 - **Établissements** : écoles Camus (élém.), Pasteur (élém.), Suzanne Herbinière-Lebert (mat.), Sainte-Geneviève (privée), collège Lucie et Raymond Aubrac (`0371378X`).
 - **Chiffres** : IPS 2024-25 : Camus 119,3 ; Sainte-Geneviève 135,4 ; collège 116,3 (2022-23) ; brevet 2023 : 96 % de réussite (112 candidats), taux d'accès 6e→3e 92 %.
-- **Idées** : effectifs scolaires 2011→2025 (baisse démographique ?), réussite au brevet sur 20 ans. **Facile.**
+- **Idées** : effectifs scolaires 2011→2025 (baisse démographique ?), réussite au brevet sur 20 ans. **Facile.** ✅ Brevet en ligne depuis le 08/12/2026 (`fr-en-dnb-par-etablissement` 2006-2021 + `fr-en-indicateurs-valeur-ajoutee-colleges` 2022→, page `/equipements#college`). Le taux « officiel » du premier jeu est tronqué (ex. 83,50 % pour 56/67) : le site recalcule admis/présents arrondi au dixième (83,6 %).
 - **Pièges** : ⚠️ dans `fr-en-ecoles-effectifs-nb_classes`, la colonne `code_commune_insee` contient le **code postal 37230** (partagé avec Fondettes) → filtrer par `numero_ecole` (UAI) ; IPS = sujet sensible (comparaisons public/privé) → présentation neutre.
 
 ### 2.13 Tours Métropole (portail data.tours-metropole.fr) — ce qui concerne Luynes

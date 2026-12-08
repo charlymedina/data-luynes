@@ -10,7 +10,7 @@ import { loyerMaison, resumeImmobilier } from './immobilier';
 import { anneesBudget, resumeBudget } from './budget';
 import { anneesCaf, creations, resumeCaf, resumeRevenus } from './revenus';
 import { resumeAccidents } from './accidents';
-import { cantinesEcoles, ipsEtablissements, mediatheque, resumeEquipements } from './equipements';
+import { cantinesEcoles, ipsEtablissements, mediatheque, resumeEquipements, sessionsBrevet } from './equipements';
 import { anneesEnergie, resumeEnergie } from './energie';
 import { dernierDe, participations, resumeElections } from './elections';
 import { periodeDelinquance } from './delinquance';
@@ -578,6 +578,12 @@ const METHODES = {
     calcul: "une tuile par notice : intitulé, siècle de création, lieu de conservation (édifice) et année de protection (première date citée) ; « classé » = protection la plus forte, « inscrit » = protection moindre",
     millesime: `base consultée en ${formatMonthYear(generatedAt)}`,
   },
+  brevet: {
+    titre: 'Réussite au brevet',
+    source: "Éducation nationale : résultats du diplôme national du brevet par établissement (jusqu'en 2021), puis indicateurs de valeur ajoutée des collèges (depuis 2022)",
+    calcul: "candidats admis divisés par les candidats présents, pour le collège public de Luynes (identifiant de l'annuaire) ; depuis 2022, série générale seulement et taux publié arrondi à l'unité, avec la « valeur ajoutée » : écart entre le taux du collège et le taux attendu compte tenu du profil de ses élèves. Indre-et-Loire : admis sur présents de tous les collèges du département (depuis 2022 : moyenne des taux pondérée par les candidats, approchée car les taux sont arrondis). Le collège accueille aussi des élèves des communes voisines",
+    millesime: `sessions ${sessionsBrevet[0]?.session ?? ''}-${sessionsBrevet.at(-1)?.session ?? ''}`,
+  },
   mediatheque_prets: {
     titre: 'Prêts de la médiathèque',
     source: SLL,
@@ -914,7 +920,7 @@ const PAR_PAGE: Record<string, readonly CleMethode[]> = {
   budget: ['depenses', 'budget_flux', 'budget_series', 'dette', 'equipement', 'taxe_fonciere', 'subventions_associations', 'elus_indemnites', 'marches_plafonds', 'appels_offres', 'conseil_parite', 'conseil_ages', 'conseil_professions'],
   'revenus-emploi': ['niveau_vie', 'pauvrete', 'chomage', 'salaire', 'caf_foyers', 'caf_prestations', 'caf_evolution'],
   accidents: ['accidents', 'accidents_taux', 'accidents_annees_sans'],
-  equipements: ['equipements', 'medecins', 'eleves', 'etablissements', 'mediatheque_prets', 'mediatheque_collections', 'cantines_bio', 'cantines_liste'],
+  equipements: ['equipements', 'medecins', 'eleves', 'etablissements', 'brevet', 'mediatheque_prets', 'mediatheque_collections', 'cantines_bio', 'cantines_liste'],
   'energie-mobilite': ['voitures_electriques', 'solaire', 'electricite', 'bornes'],
   elections: ['inscrits', 'participation_pres', 'participation_muni', 'au_dessus_france'],
   delinquance: ['delinquance_bilan', 'delinquance_cambriolages', 'delinquance_degradations'],

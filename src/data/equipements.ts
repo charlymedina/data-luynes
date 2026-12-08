@@ -10,6 +10,7 @@ import effectifsRows from './generated/ecoles_effectifs.json';
 import ecolesRows from './generated/ecoles_liste.json';
 import ipsRows from './generated/ecoles_ips.json';
 import collegeRows from './generated/ecoles_college.json';
+import brevetRows from './generated/ecoles_brevet.json';
 import mediathequeRows from './generated/equipements_mediatheque.json';
 import cantinesRows from './generated/equipements_cantines.json';
 import cantinesEcolesRows from './generated/equipements_cantines_ecoles.json';
@@ -102,6 +103,23 @@ export interface RentreeCollege {
   quatriemes: number;
   troisiemes: number;
 }
+
+/**
+ * Brevet au collège de Luynes, session par session (voir data/sql/ecoles_brevet.sql) : taux de réussite en %,
+ * département en regard. Depuis 2022 : série générale, taux publié arrondi à l'unité et « valeur ajoutée »
+ * (écart, en points, entre le taux du collège et le taux attendu compte tenu de ses élèves).
+ */
+export interface SessionBrevet {
+  session: number;
+  candidats: number;
+  taux: number;
+  taux_37: number;
+  valeur_ajoutee: number | null;
+  mentions: number | null;
+  jeu: string;
+}
+
+export const sessionsBrevet: readonly SessionBrevet[] = brevetRows as SessionBrevet[];
 
 export const ipsEtablissements: readonly IpsEtablissement[] = (ipsRows as IpsEtablissement[]).filter((e) => e.ips !== null);
 export const effectifsCollege: readonly RentreeCollege[] = collegeRows as RentreeCollege[];
