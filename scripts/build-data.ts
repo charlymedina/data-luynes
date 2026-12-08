@@ -128,8 +128,24 @@ function pageWfs(body: unknown, url: string): Page {
   return { data: features, next: features.length === TAILLE_PAGE_WFS ? courante.toString() : null };
 }
 
+/**
+ * Lit une page de facettes GBIF ({ facets: [{ field, counts }] }) : GBIF ne renvoie pas plus de 1 000 valeurs par facette
+ * (facetLimit plafonné) ; on demande la suite avec facetOffset tant qu'une facette est pleine. Chaque page ajoute ses
+ * facettes ({ field, counts }) aux lignes du fichier.
+ */
+function pageGbifFacettes(body: unknown, url: string): Page {
+  const { facets } = body as { facets: { field: string; counts: unknown[] }[] };
+  const courante = new URL(url);
+  const limite = Number(courante.searchParams.get('facetLimit') ?? '10');
+  const debut = Number(courante.searchParams.get('facetOffset') ?? '0');
+  courante.searchParams.set('facetOffset', String(debut + limite));
+  const pleine = facets.some((f) => f.counts.length >= limite);
+  return { data: facets, next: pleine ? courante.toString() : null };
+}
+
 function lirePage(source: Source, body: unknown, url: string): Page {
   if (source.pagination === 'wfs') return pageWfs(body, url);
+  if (source.pagination === 'gbif-facettes') return pageGbifFacettes(body, url);
   if (source.pagination === 'georisques') return pageGeorisques(body, url);
   if (source.pagination === 'hubeau') return pageHubeau(body);
   if (source.pagination === 'dido') return pageDido(body);

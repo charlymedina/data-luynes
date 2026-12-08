@@ -33,9 +33,11 @@ export interface Source {
    *  - « tabular »    : API tabulaire data.gouv (lien links.next) ;
    *  - « hubeau »     : API Hub'eau (lien next) ;
    *  - « dido »       : API DiDo du SDES (lien nextPage, pages de 100 lignes) ;
-   *  - « wfs »        : service WFS de la Géoplateforme en GeoJSON (paramètres startIndex et count, tri stable exigé).
+   *  - « wfs »        : service WFS de la Géoplateforme en GeoJSON (paramètres startIndex et count, tri stable exigé) ;
+   *  - « gbif-facettes » : facettes de l'API GBIF (1 000 valeurs au plus par appel, suite demandée avec facetOffset) ;
+   *                     le fichier contient alors { "data": [{ field, counts }, …] }.
    */
-  readonly pagination?: 'georisques' | 'tabular' | 'hubeau' | 'dido' | 'wfs';
+  readonly pagination?: 'georisques' | 'tabular' | 'hubeau' | 'dido' | 'wfs' | 'gbif-facettes';
   /**
    * « json » (par défaut) : réponse JSON enregistrée dans data/raw/<id>.json.
    * « fichiers » : fichiers bruts (ex. CSV compressés) enregistrés tels quels dans le dossier data/raw/<id>/.
@@ -232,7 +234,7 @@ export const SOURCES: readonly Source[] = [
   {
     id: 'communes_37',
     description: "Toutes les communes d'Indre-et-Loire (API Géo)",
-    url: `${GEO_API}/departements/37/communes?fields=nom,code,population,surface,centre`,
+    url: `${GEO_API}/departements/37/communes?fields=nom,code,population,surface,centre,codeEpci`,
   },
 
   {

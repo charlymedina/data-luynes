@@ -17,7 +17,7 @@ humaines AS (
 )
 SELECT
   t.observations,
-  (SELECT count(*) FROM nature_gbif_facette('data/raw/nature_gbif_especes.json', 'SPECIES_KEY'))::INTEGER AS especes,
+  (SELECT count(DISTINCT valeur) FROM nature_gbif_facette_pages('data/raw/nature_gbif_especes.json', 'SPECIES_KEY'))::INTEGER AS especes,
   (SELECT count(*) FROM nature_gbif_facette('data/raw/nature_gbif_menacees.json', 'SCIENTIFIC_NAME'))::INTEGER AS especes_menacees,
   round(100.0 * p.plantes / t.observations, 1)::DOUBLE      AS plantes_pct,
   round(100.0 * p.animaux / t.observations, 1)::DOUBLE      AS animaux_pct,
