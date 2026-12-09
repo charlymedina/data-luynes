@@ -8,6 +8,8 @@ import pompageResumeRows from './generated/eau_pompage_resume.json';
 import pompageAnneesRows from './generated/eau_pompage_annees.json';
 import pompageOuvragesRows from './generated/eau_pompage_ouvrages.json';
 import reseauRows from './generated/eau_reseau.json';
+import restrictionsRows from './generated/eau_restrictions_annees.json';
+import calendrierRows from './generated/eau_restrictions_calendrier.json';
 import { firstRow } from './rows';
 
 export interface ResumeEau {
@@ -92,3 +94,46 @@ export interface ReseauEau {
 }
 
 export const reseauEau: ReseauEau = firstRow(reseauRows as ReseauEau[], 'eau_reseau');
+
+/**
+ * Restrictions d'eau liées à la sécheresse (VigiEau), une ligne par année (voir data/sql/eau_restrictions_annees.sql).
+ * « jours » = jours où une restriction est en vigueur, classés au niveau le plus strict de la journée.
+ */
+export interface AnneeRestrictions {
+  annee: number;
+  jours: number;
+  jours_vigilance: number;
+  jours_alerte: number;
+  jours_alerte_renforcee: number;
+  jours_crise: number;
+  premier_jour: string | null;
+  dernier_jour: string | null;
+  jours_37_moyenne: number;
+  jours_37_max: number;
+  communes_touchees: number;
+  nb_communes: number;
+  rang: number;
+  /** Année pas encore terminée : les jours comptés vont jusqu'à « derniere_date ». */
+  en_cours: boolean;
+  derniere_date: string;
+}
+
+/** Calendrier d'une année : un chiffre par jour du 1er avril au 31 octobre (0 aucune, 1 vigilance … 4 crise). */
+export interface CalendrierRestrictions {
+  annee: number;
+  jours: string;
+  hors_periode: number;
+}
+
+/** Niveaux de restriction, du plus léger au plus strict (le numéro est celui du calendrier). */
+export const NIVEAUX_RESTRICTION = [
+  { niveau: 1, libelle: 'Vigilance', cle: 'jours_vigilance' },
+  { niveau: 2, libelle: 'Alerte', cle: 'jours_alerte' },
+  { niveau: 3, libelle: 'Alerte renforcée', cle: 'jours_alerte_renforcee' },
+  { niveau: 4, libelle: 'Crise', cle: 'jours_crise' },
+] as const;
+
+export const restrictionsEau: readonly AnneeRestrictions[] = restrictionsRows as AnneeRestrictions[];
+export const calendrierRestrictions: readonly CalendrierRestrictions[] = calendrierRows as CalendrierRestrictions[];
+/** Dernière année publiée (absente seulement si l'archive était vide). */
+export const restrictionsRecentes: AnneeRestrictions | undefined = restrictionsEau.at(-1);

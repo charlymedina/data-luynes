@@ -1,8 +1,8 @@
 /**
  * Anecdotes « Le saviez-vous ? » du thème Eau potable, calculées à partir des données (jamais écrites à la main).
  */
-import { LIMITE_NITRATES, resumeEau, resumePompage } from '../data/eau';
-import { formatNumber, formatOneDecimal, formatRankOf } from './format';
+import { LIMITE_NITRATES, restrictionsEau, resumeEau, resumePompage } from '../data/eau';
+import { formatDate, formatNumber, formatOneDecimal, formatRankOf } from './format';
 
 export function faitsEau(): string[] {
   const r = resumeEau;
@@ -20,6 +20,15 @@ export function faitsEau(): string[] {
   );
   if (r.non_conformes_pc === 0) {
     liste.push(`Aucun prélèvement à Luynes n'a dépassé une limite sanitaire physico-chimique (nitrates, métaux, pesticides…) depuis ${r.annee_debut}.`);
+  }
+  const avecRestrictions = restrictionsEau.filter((a) => a.jours > 0);
+  const record = avecRestrictions.reduce((a, b) => (b.jours > a.jours ? b : a), avecRestrictions[0]);
+  if (record) {
+    liste.push(`Depuis ${restrictionsEau[0]?.annee}, l'année avec le plus de jours sous restriction d'eau à Luynes est ${record.annee} : ${formatNumber(record.jours)} jours${record.en_cours ? ` (au ${formatDate(record.derniere_date)})` : ''}.`);
+  }
+  const sansRestriction = restrictionsEau.filter((a) => a.jours === 0 && !a.en_cours);
+  if (sansRestriction.length > 0) {
+    liste.push(`Aucune restriction d'eau liée à la sécheresse n'a été recensée à Luynes en ${sansRestriction.map((a) => a.annee).join(' ni en ')}.`);
   }
   const p = resumePompage;
   const piscines = Math.round(p.potable_m3 / p.m3_piscine_olympique);

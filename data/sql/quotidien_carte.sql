@@ -1,4 +1,5 @@
--- Points de la carte « vie quotidienne » à Luynes : défibrillateurs, points d'apport volontaire du verre et du textile, bancs.
+-- Points de la carte « vie quotidienne » à Luynes : défibrillateurs, points d'apport volontaire du verre et du textile, bancs,
+-- boîtes aux lettres de rue (La Poste) et bureau / points de contact postaux.
 -- Un défibrillateur est décrit par sa voie, sa position (extérieur / intérieur) et son accès (« 24 h/24 » si la base l'indique).
 -- Résultat : src/data/generated/quotidien_carte.json (une ligne par point)
 SELECT 'defibrillateurs' AS couche,
@@ -16,4 +17,11 @@ FROM read_json('data/raw/quotidien_textile_luynes.json')
 UNION ALL
 SELECT 'bancs', 'Banc public', geo_point_2d.lat::DOUBLE, geo_point_2d.lon::DOUBLE
 FROM read_json('data/raw/quotidien_bancs_luynes.json')
+UNION ALL
+SELECT 'boites',
+       adresse || ' — levée à ' || coalesce(replace(heure_semaine, ':', ' h '), 'heure non renseignée') || CASE WHEN heure_semaine IS NOT NULL THEN ' (semaine)' ELSE '' END,
+       lat, lon
+FROM quotidien_boites WHERE code = '37139' AND lat IS NOT NULL
+UNION ALL
+SELECT 'poste', nom || ' (' || lower(nature) || ')', lat, lon FROM quotidien_poste WHERE lat IS NOT NULL
 ORDER BY couche, libelle;

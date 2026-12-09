@@ -278,7 +278,8 @@ Comptage d'enregistrements contenant « luynes » (19/11/2026) : arrêts Fil Ble
 | Bus Fil Bleu (GTFS) | ❌ écarté (choix éditorial) | — |
 | Eau potable (Hub'eau) | ✅ en ligne | `/eau` |
 | Construction (Sitadel) et logements sociaux (RPLS) | ✅ en ligne | `/construction` |
-| Qualité de l'air, santé détaillée (FINESS, APL), IRCOM | ⏳ à faire | — |
+| Qualité de l'air, santé détaillée (FINESS) | ⏳ à faire | — |
+| APL (médecins, infirmiers, kinés, sages-femmes, dentistes), IRCOM (2018→), restrictions VigiEau, boîtes aux lettres La Poste | ✅ fait (pages équipements, revenus-emploi, eau, quotidien) | — |
 
 ## 5. Points de vigilance généraux
 - **Code postal 37230 partagé avec Fondettes** : ne jamais filtrer par code postal ; toujours par code INSEE 37139 (ou `dep=037/icom=139`, `dep=370/com=139` selon les formats).

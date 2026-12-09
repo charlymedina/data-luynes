@@ -9,6 +9,7 @@ import creationsRows from './generated/revenus_creations.json';
 import cafResumeRows from './generated/revenus_caf_resume.json';
 import cafPrestationsRows from './generated/revenus_caf_prestations.json';
 import cafAnneesRows from './generated/revenus_caf_annees.json';
+import ircomRows from './generated/revenus_ircom.json';
 import { firstRow } from './rows';
 
 export interface ResumeRevenus {
@@ -118,3 +119,31 @@ export const anneesCaf: readonly AnneeCaf[] = cafAnneesRows as AnneeCaf[];
 export function prestationCaf(code: string): PrestationCaf {
   return firstRow(prestationsCaf.filter((p) => p.code === code), `revenus_caf_prestations (${code})`);
 }
+
+/**
+ * Impôt sur le revenu (IRCOM, DGFiP), une ligne par année de revenus (voir data/sql/revenus_ircom.sql).
+ * Montants en euros ; parts en % ; rangs parmi les communes d'Indre-et-Loire (1 = valeur la plus élevée).
+ */
+export interface AnneeIrcom {
+  annee: number;
+  foyers: number;
+  part_imposes: number;
+  rfr_moyen: number;
+  part_salaires: number;
+  part_retraites: number;
+  foyers_37: number;
+  part_imposes_37: number;
+  rfr_moyen_37: number;
+  part_salaires_37: number;
+  part_retraites_37: number;
+  rang_rfr: number;
+  rang_imposes: number;
+  rang_retraites: number;
+  nb_communes: number;
+  /** Communes dont une valeur est masquée par le secret statistique cette année-là. */
+  valeurs_masquees: number;
+}
+
+export const anneesIrcom: readonly AnneeIrcom[] = ircomRows as AnneeIrcom[];
+/** Dernière année de revenus (absente seulement si Luynes disparaissait du fichier). */
+export const ircom: AnneeIrcom | undefined = anneesIrcom.at(-1);

@@ -130,3 +130,27 @@ export const SOURCES_EQUIPEMENTS: readonly Source[] = [
     url: 'https://www.data.gouv.fr/api/1/datasets/5c3538da9ce2e7459c6d765a/',
   },
 ];
+
+/**
+ * DREES, « Accessibilité potentielle localisée (APL) » : un classeur xlsx par profession, en pièce jointe du jeu
+ * « 530_l-accessibilite-potentielle-localisee-apl » (portail data.drees). Un onglet par millésime ; toute la France
+ * (≈ 35 000 communes, 5 à 7 Mo par fichier). DuckDB lit directement les xlsx (extension « excel ») : aucune archive à
+ * décompresser (les anciennes méthodes sont, elles, en 7z : elles ne sont pas utilisées). Temps ajouté : ≈ 28 Mo.
+ */
+const APL_PIECES_JOINTES = 'https://data.drees.solidarites-sante.gouv.fr/api/explore/v2.1/catalog/datasets/530_l-accessibilite-potentielle-localisee-apl/attachments';
+
+const professionsApl: readonly { id: string; piece: string; libelle: string }[] = [
+  { id: 'apl_medecins', piece: 'medecins_generalistes', libelle: 'aux médecins généralistes' },
+  { id: 'apl_infirmiers', piece: 'infirmiers', libelle: 'aux infirmiers' },
+  { id: 'apl_kines', piece: 'kinesitherapeutes', libelle: 'aux kinésithérapeutes' },
+  { id: 'apl_sages_femmes', piece: 'sages_femmes', libelle: 'aux sages-femmes' },
+  { id: 'apl_dentistes', piece: 'chirurgiens_dentistes', libelle: 'aux chirurgiens-dentistes' },
+];
+
+export const SOURCES_APL: readonly Source[] = professionsApl.map((p) => ({
+  id: p.id,
+  description: `Accessibilité potentielle localisée (APL) ${p.libelle}, toutes les communes de France (DREES, classeur xlsx)`,
+  url: `${APL_PIECES_JOINTES}/indicateur_d_apl_aux_${p.piece}_xlsx`,
+  format: 'fichiers' as const,
+  nomFichier: 'apl.xlsx',
+}));

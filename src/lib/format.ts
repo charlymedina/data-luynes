@@ -60,3 +60,8 @@ export function formatOneIn(percent: number, noun: string): string {
   const denominator = Math.ceil(100 / percent);
   return percent > 100 / denominator ? `plus d'un ${noun} sur ${denominator}` : `un ${noun} sur ${denominator}`;
 }
+
+/** « 2026-11-30 » → « 30 novembre 2026 » (date ISO de la forme AAAA-MM-JJ, lue en UTC pour ne pas dépendre du fuseau). */
+export function formatDate(iso: string): string {
+  return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
+}

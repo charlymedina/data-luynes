@@ -5,8 +5,8 @@
  */
 import { readFile } from 'node:fs/promises';
 import { SOURCES_BUDGET } from './sources-budget.ts';
-import { SOURCES_REVENUS } from './sources-revenus.ts';
-import { SOURCES_EQUIPEMENTS } from './sources-equipements.ts';
+import { SOURCES_REVENUS, SOURCES_IRCOM } from './sources-revenus.ts';
+import { SOURCES_EQUIPEMENTS, SOURCES_APL } from './sources-equipements.ts';
 import { SOURCES_ENERGIE } from './sources-energie.ts';
 import { SOURCES_ELECTIONS } from './sources-elections.ts';
 import { SOURCES_DELINQUANCE } from './sources-delinquance.ts';
@@ -16,7 +16,7 @@ import { SOURCES_SPORT } from './sources-sport.ts';
 import { SOURCES_RUES } from './sources-rues.ts';
 import { SOURCES_PATRIMOINE } from './sources-patrimoine.ts';
 import { SOURCES_NATURE } from './sources-nature.ts';
-import { SOURCES_QUOTIDIEN } from './sources-quotidien.ts';
+import { SOURCES_QUOTIDIEN, SOURCES_POSTE } from './sources-quotidien.ts';
 
 export interface Source {
   /** Nom du fichier produit dans data/raw/ (sans extension) */
@@ -385,9 +385,11 @@ export const SOURCES: readonly Source[] = [
 
   // — Revenus & emploi (voir data/sources-revenus.ts) —
   ...SOURCES_REVENUS,
+  ...SOURCES_IRCOM,
 
   // — Écoles, santé & services (voir data/sources-equipements.ts) —
   ...SOURCES_EQUIPEMENTS,
+  ...SOURCES_APL,
 
   // — Énergie & mobilité (voir data/sources-energie.ts) —
   ...SOURCES_ENERGIE,
@@ -416,4 +418,5 @@ export const SOURCES: readonly Source[] = [
 
   // — Vie quotidienne : fibre, défibrillateurs, covoiturage, mobilier urbain (voir data/sources-quotidien.ts) —
   ...SOURCES_QUOTIDIEN,
+  ...SOURCES_POSTE,
 ];

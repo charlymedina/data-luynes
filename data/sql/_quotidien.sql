@@ -36,3 +36,27 @@ FROM read_parquet('data/raw/quotidien_covoiturage_37.parquet');
 CREATE OR REPLACE VIEW quotidien_verre AS
 SELECT city_insee_code AS code, geo_coordinates.lat::DOUBLE AS lat, geo_coordinates.lon::DOUBLE AS lon, geographic_address AS adresse
 FROM read_json('data/raw/quotidien_verre_metropole.json');
+
+-- La Poste : boîtes aux lettres de rue d'Indre-et-Loire (une par ligne), avec l'heure limite de dépôt en semaine et le samedi.
+-- Les heures sont écrites « T09:00:00+00:00 » dans la source : c'est l'heure affichée sur la boîte (pas un décalage horaire),
+-- on garde « 09:00 ». Une boîte sans heure renseignée reste NULL. Le numéro de voie « NULL » de la source devient vide.
+CREATE OR REPLACE VIEW quotidien_boites AS
+SELECT
+  r.co_insee_com                                                   AS code,
+  r.co_mup                                                         AS identifiant,
+  trim(coalesce(nullif(r.va_no_voie, 'NULL'), '') || ' ' || coalesce(r.lb_voie_ext, '')) AS adresse,
+  nullif(substr(r.hdl_semaine_extra, 2, 5), '')                    AS heure_semaine,
+  nullif(substr(r.hdl_samedi_extra, 2, 5), '')                     AS heure_samedi,
+  r.va_coord_adr_y::DOUBLE                                         AS lat,
+  r.va_coord_adr_x::DOUBLE                                         AS lon
+FROM (SELECT unnest(results) AS r FROM read_json('data/raw/quotidien_boites_37.json'));
+
+-- La Poste : bureaux de poste, agences postales et points partenaires de Luynes.
+CREATE OR REPLACE VIEW quotidien_poste AS
+SELECT
+  r.libelle_du_site                    AS nom,
+  r.caracteristique_du_site            AS nature,
+  r.adresse                            AS adresse,
+  r.latitude::DOUBLE                   AS lat,
+  r.longitude::DOUBLE                  AS lon
+FROM (SELECT unnest(results) AS r FROM read_json('data/raw/quotidien_poste_luynes.json'));

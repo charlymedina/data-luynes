@@ -34,6 +34,7 @@ import { SOURCES, type Source } from '../data/sources.ts';
 import { archiverDvf } from './archive-dvf.ts';
 import { archiverBaac } from './archive-baac.ts';
 import { archiverElections } from './archive-elections.ts';
+import { archiverVigieau } from './archive-vigieau.ts';
 import {
   VALIDITE_PAR_DEFAUT_JOURS,
   compterLignesJson,
@@ -444,6 +445,8 @@ async function runQueries(): Promise<void> {
     await archiverBaac(connection);
     // Les résultats électoraux sont lus depuis leur archive (data/archive/elections/), refaite si la source a changé.
     await archiverElections(connection);
+    // Les restrictions d'eau (VigiEau) sont lues depuis leur archive (data/archive/vigieau/) : seule l'année en cours est relue si elle a changé.
+    await archiverVigieau(connection);
     for (const file of sharedFiles) {
       await connection.run(await readFile(path.join(SQL_DIR, file), 'utf8'));
       console.log(`✓ ${file} (vues partagées)`);

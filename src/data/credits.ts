@@ -43,6 +43,12 @@ const INSEE_LOGEMENTS: FooterSource = {
   detail: 'résidences principales selon la période d’achèvement de la construction — Licence Ouverte 2.0',
 };
 
+const DGFIP_IRCOM: FooterSource = {
+  nom: 'DGFiP — impôt sur le revenu par collectivité territoriale (IRCOM), version Région Centre-Val de Loire',
+  url: 'https://www.data.gouv.fr/datasets/limpot-sur-le-revenu-par-collectivite-territoriale-ircom/',
+  detail: 'foyers fiscaux, revenu fiscal de référence, salaires, retraites — Licence Ouverte 2.0',
+};
+
 const CAF: FooterSource = {
   nom: 'CAF (CNAF) — foyers allocataires par prestation et par commune',
   url: 'https://data.caf.fr/explore/dataset/s_ben_com_f/',
@@ -101,6 +107,18 @@ const INSEE_BPE: FooterSource = {
   nom: 'INSEE — base permanente des équipements (API Melodi)',
   url: 'https://www.insee.fr/fr/metadonnees/source/serie/s1161',
   detail: 'commerces, services, santé, enseignement, sport, tourisme — Licence Ouverte 2.0',
+};
+
+const VIGIEAU: FooterSource = {
+  nom: 'VigiEau — restrictions d’eau liées à la sécheresse (ministère de la Transition écologique)',
+  url: 'https://www.data.gouv.fr/datasets/donnee-secheresse-vigieau',
+  detail: 'communes en restriction, jour par jour, depuis 2013 — Licence Ouverte 2.0',
+};
+
+const DREES_APL: FooterSource = {
+  nom: 'DREES — accessibilité potentielle localisée (APL) aux professionnels de santé',
+  url: 'https://data.drees.solidarites-sante.gouv.fr/explore/dataset/530_l-accessibilite-potentielle-localisee-apl/',
+  detail: 'accès aux médecins généralistes, infirmiers, kinésithérapeutes, sages-femmes, dentistes — Licence Ouverte 2.0',
 };
 
 const EDUCATION_NATIONALE: FooterSource = {
@@ -265,6 +283,12 @@ const ARCEP_FIBRE: FooterSource = {
   detail: 'locaux éligibles à la fibre par commune et par trimestre — Licence Ouverte 2.0',
 };
 
+const LA_POSTE_BOITES: FooterSource = {
+  nom: 'La Poste — boîtes aux lettres de rue et points de contact (data.laposte.fr)',
+  url: 'https://data.laposte.fr/datasets/laposte-boiterue',
+  detail: 'boîtes aux lettres de rue avec heure limite de dépôt, bureaux de poste et relais — Licence Ouverte',
+};
+
 const GEODAE: FooterSource = {
   nom: 'Géo’DAE — base nationale des défibrillateurs (ministère de la Santé)',
   url: 'https://www.data.gouv.fr/datasets/geodae-base-nationale-des-defibrillateurs-automatises-externes-dae',
@@ -283,19 +307,19 @@ const TOURS_MOBILIER: FooterSource = {
   detail: 'points d’apport volontaire (verre, textile), bancs publics — Licence Ouverte 2.0',
 };
 
-export const CREDITS_QUOTIDIEN: readonly FooterSource[] = [ARCEP_FIBRE, GEODAE, COVOITURAGE_RPC, TOURS_MOBILIER, API_GEO, OPENFREEMAP];
+export const CREDITS_QUOTIDIEN: readonly FooterSource[] = [ARCEP_FIBRE, GEODAE, COVOITURAGE_RPC, TOURS_MOBILIER, LA_POSTE_BOITES, API_GEO, OPENFREEMAP];
 export const CREDITS_NATURE: readonly FooterSource[] = [INPN_ZONAGES, RPG_IGN, INAO_AIRES, GBIF_OBSERVATIONS, API_GEO, OPENFREEMAP];
 export const CREDITS_RUES: readonly FooterSource[] = [BAN, API_GEO, OPENFREEMAP];
 export const CREDITS_SPORT: readonly FooterSource[] = [INJEP_LICENCES, RES_SPORT, API_GEO, OPENFREEMAP];
-export const CREDITS_EAU: readonly FooterSource[] = [HUBEAU_EAU, HUBEAU_PRELEVEMENTS];
+export const CREDITS_EAU: readonly FooterSource[] = [HUBEAU_EAU, HUBEAU_PRELEVEMENTS, VIGIEAU];
 export const CREDITS_CONSTRUCTION: readonly FooterSource[] = [SDES_SITADEL, SDES_RPLS];
 export const CREDITS_ELECTIONS: readonly FooterSource[] = [ELECTIONS_AGREGEES, MUNICIPALES_2026];
 export const CREDITS_DELINQUANCE: readonly FooterSource[] = [SSMSI];
-export const CREDITS_EQUIPEMENTS: readonly FooterSource[] = [INSEE_BPE, EDUCATION_NATIONALE, BIBLIOTHEQUES, MA_CANTINE, API_GEO];
+export const CREDITS_EQUIPEMENTS: readonly FooterSource[] = [INSEE_BPE, DREES_APL, EDUCATION_NATIONALE, BIBLIOTHEQUES, MA_CANTINE, API_GEO];
 export const CREDITS_ENERGIE: readonly FooterSource[] = [AGENCE_ORE, ODRE_SOLAIRE, SDES_PARC, IRVE, API_GEO];
 export const CREDITS_ACCIDENTS: readonly FooterSource[] = [ONISR_BAAC, API_GEO, OPENFREEMAP];
 export const CREDITS_BUDGET: readonly FooterSource[] = [DGFIP_COMPTES, DGFIP_BALANCES, DECP, BOAMP, RNE, INSEE_RECENSEMENT, API_GEO];
-export const CREDITS_REVENUS: readonly FooterSource[] = [INSEE_REVENUS_EMPLOI, CAF, API_GEO];
+export const CREDITS_REVENUS: readonly FooterSource[] = [INSEE_REVENUS_EMPLOI, DGFIP_IRCOM, CAF, API_GEO];
 export const CREDITS_IMMOBILIER: readonly FooterSource[] = [DVF, CARTE_LOYERS, ADEME_DPE, API_GEO, OPENFREEMAP];
 export const CREDITS_PATRIMOINE: readonly FooterSource[] = [MERIMEE, PALISSY, BD_TOPO, INSEE_LOGEMENTS, GEORISQUES, PPRI_DDT, API_GEO, OPENFREEMAP];
 export const CREDITS_TERRITOIRE: readonly FooterSource[] = [API_GEO];

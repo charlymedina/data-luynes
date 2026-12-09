@@ -132,3 +132,41 @@ long_departement AS (
 SELECT territoire, annee, dtreffre, prestation, max(foyers) AS foyers
 FROM (SELECT * FROM long_luynes UNION ALL SELECT * FROM long_departement)
 GROUP BY ALL;
+
+-- IRCOM (impôt sur le revenu par commune, DGFiP), Indre-et-Loire : une ligne par commune et par année de revenus.
+-- Source : un fichier par année dans data/raw/ircom/ (le numéro d'année est dans le nom du fichier).
+-- ATTENTION : tous les montants sont en MILLIERS d'euros dans la source ; ils sont convertis ici en euros.
+-- Le jeu 2021 écrit « retraites_et_pensionsmontant » (sans « _ ») et avec des espaces dans les nombres : on lit
+-- donc les deux orthographes, en texte, et on retire les espaces avant de convertir.
+-- Secret statistique : la DGFiP masque certaines valeurs de petites communes ; une valeur absente reste NULL (jamais 0).
+CREATE OR REPLACE VIEW ircom AS
+SELECT
+  regexp_extract(filename, 'revenus-(\d{4})-', 1)::INTEGER                    AS annee,
+  code_commune                                                               AS code,
+  nb_foyers::INTEGER                                                         AS foyers,
+  nb_imposes::INTEGER                                                        AS foyers_imposes,
+  rfr * 1000                                                                 AS rfr_euros,            -- revenu fiscal de référence, total des foyers
+  rfr_imposes * 1000                                                         AS rfr_imposes_euros,
+  salaires * 1000                                                            AS salaires_euros,       -- traitements et salaires déclarés
+  retraites * 1000                                                           AS retraites_euros       -- retraites et pensions déclarées
+FROM (
+  SELECT
+    filename,
+    code_commune,
+    try_cast(regexp_replace(nombre_de_foyers_fiscaux, '[\s ]', '', 'g') AS DOUBLE)                                                  AS nb_foyers,
+    try_cast(regexp_replace(nombre_de_foyers_fiscaux_imposes, '[\s ]', '', 'g') AS DOUBLE)                                          AS nb_imposes,
+    try_cast(regexp_replace(revenu_fiscal_de_reference_des_foyers_fiscaux, '[\s ]', '', 'g') AS DOUBLE)                             AS rfr,
+    try_cast(regexp_replace(revenu_fiscal_de_reference_des_foyers_fiscaux_imposes, '[\s ]', '', 'g') AS DOUBLE)                     AS rfr_imposes,
+    try_cast(regexp_replace(traitements_et_salaires_montant, '[\s ]', '', 'g') AS DOUBLE)                                           AS salaires,
+    try_cast(regexp_replace(coalesce(retraites_et_pensions_montant, retraites_et_pensionsmontant), '[\s ]', '', 'g') AS DOUBLE)     AS retraites
+  FROM read_json('data/raw/ircom/*', filename = true, columns = {
+    code_commune: 'VARCHAR',
+    nombre_de_foyers_fiscaux: 'VARCHAR',
+    nombre_de_foyers_fiscaux_imposes: 'VARCHAR',
+    revenu_fiscal_de_reference_des_foyers_fiscaux: 'VARCHAR',
+    revenu_fiscal_de_reference_des_foyers_fiscaux_imposes: 'VARCHAR',
+    traitements_et_salaires_montant: 'VARCHAR',
+    retraites_et_pensions_montant: 'VARCHAR',
+    retraites_et_pensionsmontant: 'VARCHAR'
+  })
+);

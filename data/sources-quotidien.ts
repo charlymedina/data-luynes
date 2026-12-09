@@ -112,3 +112,25 @@ export const SOURCES_QUOTIDIEN: readonly Source[] = [
     url: `${TOURS}/bancs-tours-metropole-val-de-loire/exports/json?where=${where('code_insee="37139"')}&select=geo_point_2d`,
   },
 ];
+
+/**
+ * La Poste (data.laposte.fr, plateforme data-fair, Licence Ouverte, sans clé) : boîtes aux lettres de rue de tout
+ * l'Indre-et-Loire (≈ 1 000 lignes, pour comparer) avec leur heure limite de dépôt, et points de contact (bureaux de
+ * poste, agences postales, relais) de Luynes. Le filtre est fait par le serveur : quelques centaines de Ko au plus.
+ */
+const LA_POSTE = 'https://data.laposte.fr/data-fair/api/v1/datasets';
+const BOITES_COLONNES = 'co_mup,co_insee_com,va_no_voie,lb_voie_ext,hdl_semaine_extra,hdl_samedi_extra,va_coord_adr_x,va_coord_adr_y';
+const CONTACTS_COLONNES = 'libelle_du_site,caracteristique_du_site,adresse,complement_d_adresse,numero_de_telephone,latitude,longitude';
+
+export const SOURCES_POSTE: readonly Source[] = [
+  {
+    id: 'quotidien_boites_37',
+    description: "Boîtes aux lettres de rue d'Indre-et-Loire avec leur heure limite de dépôt (La Poste, data-fair)",
+    url: `${LA_POSTE}/laposte-boiterue/lines?co_insee_com_starts=37&size=10000&select=${BOITES_COLONNES}`,
+  },
+  {
+    id: 'quotidien_poste_luynes',
+    description: 'Bureaux de poste, agences postales et relais poste de Luynes (La Poste, data-fair)',
+    url: `${LA_POSTE}/laposte-poincont2/lines?code_insee_eq=37139&size=100&select=${CONTACTS_COLONNES}`,
+  },
+];

@@ -8,19 +8,20 @@ import { agesDe, derniereAnneeEtatCivil, evolutionAges, faits, historique } from
 import { periodesBati, resumeBati, resumeObjets, resumePpri, resumeRisques, zonesPpri } from './patrimoine';
 import { loyerMaison, resumeImmobilier } from './immobilier';
 import { anneesBudget, resumeBudget } from './budget';
-import { anneesCaf, creations, resumeCaf, resumeRevenus } from './revenus';
+import { anneesCaf, anneesIrcom, creations, ircom, resumeCaf, resumeRevenus } from './revenus';
 import { resumeAccidents } from './accidents';
 import { cantinesEcoles, ipsEtablissements, mediatheque, resumeEquipements, sessionsBrevet } from './equipements';
+import { aplAutres, aplMedecins } from './apl';
 import { anneesEnergie, resumeEnergie } from './energie';
 import { dernierDe, participations, resumeElections } from './elections';
 import { periodeDelinquance } from './delinquance';
-import { reseauEau, resumeEau, resumePompage } from './eau';
+import { restrictionsEau, restrictionsRecentes, reseauEau, resumeEau, resumePompage } from './eau';
 import { resumeConstruction } from './construction';
 import { appelsOffres, comparaison, conseil, premiereNotification, premierePublication } from './budget-vie-municipale';
 import { periodesEquipements, resumeSport } from './sport';
 import { resumeRues } from './rues';
 import { resumeBiodiversite, resumeNature } from './nature';
-import { derniereAnneeCovoiturage, dernierTrimestreFibre, premierTrimestreFibre, resumeDae, resumeFibre, resumeMobilier } from './quotidien';
+import { derniereAnneeCovoiturage, dernierTrimestreFibre, premierTrimestreFibre, resumeDae, resumeFibre, resumeMobilier, resumePoste } from './quotidien';
 import { formatCommunes, formatMonthYear, formatNumber, formatOneDecimal } from '../lib/format';
 
 export interface Methode {
@@ -246,6 +247,48 @@ const METHODES = {
     source: 'INSEE, base permanente des équipements (BPE)',
     calcul: 'médecins généralistes recensés ; taux = nombre divisé par la population municipale × 10 000',
     millesime: String(resumeEquipements.annee_bpe),
+  },
+  ircom_foyers: {
+    titre: 'Foyers fiscaux et part de foyers imposés',
+    source: "DGFiP, impôt sur le revenu par collectivité territoriale (IRCOM), version de la Région Centre-Val de Loire",
+    calcul: `une déclaration de revenus = un foyer fiscal ; part imposée = foyers payant de l'impôt sur le revenu ÷ foyers fiscaux ; département = ensemble des communes d'Indre-et-Loire ; rang parmi les ${formatCommunes(ircom?.nb_communes ?? 0)}`,
+    millesime: `revenus ${ircom?.annee ?? ''}`,
+  },
+  ircom_rfr: {
+    titre: 'Revenu fiscal de référence moyen',
+    source: "DGFiP, impôt sur le revenu par collectivité territoriale (IRCOM), version de la Région Centre-Val de Loire",
+    calcul: `revenu fiscal de référence total des foyers ÷ nombre de foyers (montants publiés en milliers d'euros). Revenus déclarés par foyer fiscal avant impôt, sans tenir compte de la taille du ménage : ce n'est pas le niveau de vie de l'INSEE (Filosofi), qui est un revenu disponible par unité de consommation, après impôts et prestations. Rang parmi les ${formatCommunes(ircom?.nb_communes ?? 0)}`,
+    millesime: `revenus ${ircom?.annee ?? ''}`,
+  },
+  ircom_sources: {
+    titre: 'Part des salaires et des retraites',
+    source: "DGFiP, impôt sur le revenu par collectivité territoriale (IRCOM), version de la Région Centre-Val de Loire",
+    calcul: `traitements et salaires (ou retraites et pensions) déclarés ÷ revenu fiscal de référence total des foyers ; les deux parts ne totalisent pas 100 % (autres revenus, abattements). Évolution de ${anneesIrcom[0]?.annee ?? ''} à ${ircom?.annee ?? ''}. Secret statistique : une valeur masquée par la DGFiP resterait vide (aucune ici)`,
+    millesime: `revenus ${ircom?.annee ?? ''}`,
+  },
+  eau_restrictions: {
+    titre: "Jours sous restriction d'eau (sécheresse)",
+    source: 'VigiEau, ministère de la Transition écologique (arrêtés préfectoraux de restriction, fichier « Communes en restrictions »)',
+    calcul: `nombre de jours de l'année où au moins une restriction est en vigueur sur la commune, chaque jour étant compté une fois, au niveau le plus strict (vigilance, alerte, alerte renforcée, crise) ; département = moyenne des ${formatCommunes(restrictionsRecentes?.nb_communes ?? 0)} ; série à partir de ${restrictionsEau[0]?.annee ?? ''} (première année avec une restriction recensée dans le département), niveaux moins détaillés avant 2022`,
+    millesime: restrictionsRecentes?.en_cours ? `${restrictionsRecentes.annee} (année en cours, au ${restrictionsRecentes.derniere_date})` : String(restrictionsRecentes?.annee ?? ''),
+  },
+  eau_restrictions_calendrier: {
+    titre: 'Calendrier des restrictions',
+    source: 'VigiEau, ministère de la Transition écologique',
+    calcul: "un carré par jour, du 1er avril au 31 octobre, coloré selon le niveau de restriction le plus strict ce jour-là ; les jours hors de cette période comptent dans les totaux mais pas dans le calendrier",
+    millesime: String(restrictionsRecentes?.annee ?? ''),
+  },
+  apl_medecins: {
+    titre: 'Accès aux médecins généralistes (APL)',
+    source: 'DREES, accessibilité potentielle localisée (APL), à partir des données de l’Assurance maladie (SNDS) et de l’INSEE',
+    calcul: `consultations, visites et téléconsultations de médecine générale accessibles par habitant et par an, compte tenu de l'âge de la population, de l'activité de chaque médecin et du temps de trajet vers les communes voisines ; moyennes du département et de la France pondérées par la population ; rang parmi les ${formatCommunes(aplMedecins?.nb_communes ?? 0)}`,
+    millesime: String(aplMedecins?.annee ?? ''),
+  },
+  apl_autres: {
+    titre: 'Accès aux autres professionnels de santé (APL)',
+    source: 'DREES, accessibilité potentielle localisée (APL), à partir des données de l’Assurance maladie (SNDS) et de l’INSEE',
+    calcul: `équivalents temps plein accessibles pour 100 000 habitants (standardisés selon l'âge), temps de trajet pris en compte ; moyennes pondérées par la population ; rang parmi les ${formatCommunes(aplAutres[0]?.nb_communes ?? 0)}`,
+    millesime: String(aplMedecins?.annee ?? ''),
   },
   eleves: {
     titre: 'Élèves des écoles',
@@ -900,10 +943,22 @@ const METHODES = {
     calcul: `bâtiments d'habitation datés de la BD TOPO (${formatNumber(resumeBati.residentiels_dates)} sur ${formatNumber(resumeBati.residentiels)}) rangés dans les périodes du recensement selon leur date d'apparition, en % du total daté ; en regard, part des résidences principales de chaque période (recensement). Les dates BD TOPO sont des estimations et s'arrêtent en ${resumeBati.plus_recent_annee} : la dernière période est sous-estimée`,
     millesime: `BD TOPO consultée en ${formatMonthYear(generatedAt)} ; recensement ${periodesBati[0]?.annee_recensement ?? ''}`,
   },
+  quotidien_poste: {
+    titre: 'Boîtes aux lettres de rue',
+    source: 'La Poste, « Liste des boîtes aux lettres de rue avec heure limite de dépôt » (data.laposte.fr)',
+    calcul: `boîtes aux lettres de rue situées à Luynes (code INSEE 37139) ÷ population municipale × 1 000 ; département = ensemble des boîtes d'Indre-et-Loire ÷ population des ${formatCommunes(resumePoste.nb_communes)} ; les communes sans boîte comptent pour 0 dans le classement parmi les ${formatNumber(resumePoste.nb_communes)} communes.`,
+    millesime: `base consultée en ${formatMonthYear(generatedAt)}`,
+  },
+  quotidien_poste_levees: {
+    titre: 'Heures de levée',
+    source: 'La Poste, « Liste des boîtes aux lettres de rue avec heure limite de dépôt » (data.laposte.fr) ; bureaux : « Liste des bureaux de poste, agences postales et relais poste »',
+    calcul: "heure limite de dépôt indiquée pour chaque boîte (en semaine et le samedi) ; on retient la plus matinale et la plus tardive parmi les boîtes de Luynes ; l'heure publiée est celle affichée sur la boîte",
+    millesime: `base consultée en ${formatMonthYear(generatedAt)}`,
+  },
   quotidien_carte: {
     titre: 'Carte de la vie quotidienne',
-    source: GEODAE + ' ; ' + TOURS_OPEN_DATA + ' ; fond de carte OpenFreeMap (© OpenStreetMap)',
-    calcul: 'un point par défibrillateur, point d\'apport volontaire ou banc recensé ; positions telles que publiées par les producteurs',
+    source: GEODAE + ' ; ' + TOURS_OPEN_DATA + ' ; La Poste (data.laposte.fr) ; fond de carte OpenFreeMap (© OpenStreetMap)',
+    calcul: 'un point par défibrillateur, point d\'apport volontaire, banc, boîte aux lettres ou point de contact postal recensé ; positions telles que publiées par les producteurs',
     millesime: `bases consultées en ${formatMonthYear(generatedAt)}`,
   },
 } as const satisfies Record<string, Methode>;
@@ -922,17 +977,17 @@ const PAR_PAGE: Record<string, readonly CleMethode[]> = {
   'patrimoine-risques': ['monuments', 'objets_proteges', 'objets_siecles', 'objets_liste', 'bati_batiments', 'bati_anciens', 'bati_hauteur', 'bati_periodes', 'cavites', 'catnat', 'mouvements'],
   immobilier: ['prix_m2_maison', 'prix_maison', 'ventes', 'loyer_maison'],
   budget: ['depenses', 'budget_flux', 'budget_series', 'dette', 'equipement', 'taxe_fonciere', 'subventions_associations', 'elus_indemnites', 'marches_plafonds', 'appels_offres', 'conseil_parite', 'conseil_ages', 'conseil_professions'],
-  'revenus-emploi': ['niveau_vie', 'pauvrete', 'chomage', 'salaire', 'caf_foyers', 'caf_prestations', 'caf_evolution'],
+  'revenus-emploi': ['niveau_vie', 'pauvrete', 'ircom_foyers', 'ircom_rfr', 'ircom_sources', 'chomage', 'salaire', 'caf_foyers', 'caf_prestations', 'caf_evolution'],
   accidents: ['accidents', 'accidents_taux', 'accidents_annees_sans'],
-  equipements: ['equipements', 'medecins', 'eleves', 'etablissements', 'brevet', 'mediatheque_prets', 'mediatheque_collections', 'cantines_bio', 'cantines_liste'],
+  equipements: ['equipements', 'medecins', 'apl_medecins', 'apl_autres', 'eleves', 'etablissements', 'brevet', 'mediatheque_prets', 'mediatheque_collections', 'cantines_bio', 'cantines_liste'],
   'energie-mobilite': ['voitures_electriques', 'solaire', 'electricite', 'bornes'],
   elections: ['inscrits', 'participation_pres', 'participation_muni', 'au_dessus_france'],
   delinquance: ['delinquance_bilan', 'delinquance_cambriolages', 'delinquance_degradations'],
-  eau: ['eau_conformite', 'eau_physico', 'eau_prelevements', 'eau_nitrates', 'eau_durete', 'eau_pompage', 'eau_pompage_piscines', 'eau_pompage_ouvrages'],
+  eau: ['eau_restrictions', 'eau_restrictions_calendrier', 'eau_conformite', 'eau_physico', 'eau_prelevements', 'eau_nitrates', 'eau_durete', 'eau_pompage', 'eau_pompage_piscines', 'eau_pompage_ouvrages'],
   construction: ['logements_commences', 'logements_sociaux'],
   sport: ['sport_licences', 'sport_federations', 'sport_parite', 'sport_ages', 'sport_evolution', 'sport_equipements', 'sport_types', 'sport_frise', 'sport_carte'],
   nature: ['nature_protege', 'nature_agricole', 'nature_aoc', 'nature_especes', 'nature_zonages', 'nature_cultures', 'nature_groupes', 'nature_top', 'nature_menacees', 'nature_carte'],
-  quotidien: ['quotidien_fibre', 'quotidien_fibre_evolution', 'quotidien_dae', 'quotidien_dae_acces', 'quotidien_covoiturage', 'quotidien_verre', 'quotidien_mobilier', 'quotidien_carte'],
+  quotidien: ['quotidien_fibre', 'quotidien_fibre_evolution', 'quotidien_dae', 'quotidien_dae_acces', 'quotidien_covoiturage', 'quotidien_verre', 'quotidien_mobilier', 'quotidien_poste', 'quotidien_poste_levees', 'quotidien_carte'],
   rues: ['rues_noms', 'rues_femmes', 'rues_types', 'rues_classement', 'rues_personnes', 'rues_jumelage', 'rues_curiosites', 'rues_carte'],
 };
 

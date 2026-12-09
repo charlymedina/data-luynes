@@ -2,7 +2,8 @@
  * Anecdotes « Le saviez-vous ? » du thème Écoles, santé & services (BPE INSEE, Éducation nationale).
  */
 import { cantinesEcoles, effectifsCollege, mediatheque, nombreDe, OBJECTIF_BIO, OBJECTIF_DURABLE, resumeEquipements } from '../data/equipements';
-import { formatNumber } from './format';
+import { aplMedecins, aplMedecinsAnnees } from '../data/apl';
+import { formatNumber, formatRankOf } from './format';
 
 export function faitsEquipements(): string[] {
   const r = resumeEquipements;
@@ -19,6 +20,15 @@ export function faitsEquipements(): string[] {
     liste.push(
       `${formatNumber(r.medecins)} médecins généralistes exercent à Luynes : ${formatNumber(r.medecins_pour_10000, 1)} pour 10 000 habitants, contre ${formatNumber(r.medecins_pour_10000_37, 1)} en Indre-et-Loire.`,
     );
+  }
+  if (aplMedecins) {
+    const debut = aplMedecinsAnnees[0];
+    liste.push(
+      `Les habitants de Luynes ont accès à ${formatNumber(aplMedecins.apl, 1)} consultations de médecine générale par an et par habitant en ${aplMedecins.annee} (${formatNumber(aplMedecins.apl_37, 1)} en moyenne en Indre-et-Loire, ${formatNumber(aplMedecins.apl_france, 1)} en France) : ${formatRankOf(aplMedecins.rang, aplMedecins.nb_communes)}.`,
+    );
+    if (debut && debut.annee !== aplMedecins.annee && aplMedecins.apl > debut.apl) {
+      liste.push(`L'accès aux médecins généralistes s'est amélioré à Luynes : ${formatNumber(debut.apl, 1)} consultations accessibles par habitant et par an en ${debut.annee}, ${formatNumber(aplMedecins.apl, 1)} en ${aplMedecins.annee}.`);
+    }
   }
   const piscine = nombreDe('F101');
   if (piscine > 0) liste.push(`Luynes a sa piscine : la base des équipements de l'INSEE y recense ${formatNumber(piscine)} bassin de natation.`);

@@ -21,6 +21,8 @@ WITH series AS (
   UNION ALL SELECT 'balances comptables', max(annee), 2 FROM budget_elus
   UNION ALL SELECT 'licences sportives (INJEP)', annee_fin, 4 FROM sport_resume
   UNION ALL SELECT 'recensement (conseil municipal)', max(annee_recensement), 5 FROM budget_conseil_resume
+  UNION ALL SELECT 'accès aux médecins (APL)', max(annee), 3 FROM apl_medecins
+  UNION ALL SELECT 'impôt sur le revenu (IRCOM)', max(annee), 3 FROM revenus_ircom
 )
 SELECT 'données trop anciennes : ' || serie || ' (dernière année ' || derniere || ', attendue au moins '
        || (year(current_date) - retard_max) || ') — vérifier si le producteur a publié un nouveau jeu' AS probleme

@@ -26,8 +26,9 @@ import {
   resumeEquipements as r,
   typeEquipement,
 } from '../data/equipements';
+import { aplAutres, aplMedecins, aplMedecinsAnnees, LIBELLES_PROFESSIONS } from '../data/apl';
 import { CREDITS_EQUIPEMENTS } from '../data/credits';
-import { formatNumber } from '../lib/format';
+import { formatNumber, formatRankOf } from '../lib/format';
 import { faitsEquipements } from '../lib/faits-equipements';
 import { methode } from '../data/methodes';
 import SourcesMethode from '../components/SourcesMethode.astro';
@@ -90,6 +91,20 @@ const lignesSante = sante.flatMap((s) => {
   const t = typeEquipement(s.code);
   return t ? [{ ...s, t }] : [];
 });
+
+/** Accès aux médecins (APL) : Luynes, département et France, millésime par millésime. */
+const xsApl = aplMedecinsAnnees.map((a) => a.annee);
+const seriesApl = [
+  { name: 'Luynes', color: 'var(--chart-1)', values: aplMedecinsAnnees.map((a) => a.apl) },
+  { name: 'Indre-et-Loire', color: 'var(--chart-3)', values: aplMedecinsAnnees.map((a) => a.apl_37) },
+  { name: 'France', color: 'var(--chart-2)', values: aplMedecinsAnnees.map((a) => a.apl_france) },
+];
+const versusApl = (luynes: number, dep: number, france: number): MiniItem[] => [
+  { label: 'Luynes', value: luynes, display: unDecimal(luynes), highlight: true },
+  { label: 'Indre-et-Loire', value: dep, display: unDecimal(dep) },
+  { label: 'France', value: france, display: unDecimal(france) },
+];
+const positionApl = (v: number, ref: number): string => (v > ref ? 'au-dessus' : v < ref ? 'en dessous' : 'au niveau');
 
 const colonnesEleves: Column[] = effectifsEcoles.map((e, i) => ({
   label: `’${String(e.rentree).slice(2)}`,
@@ -227,6 +242,72 @@ const niveauxCollege = college
         </ul>
       </div>
     </div>
+
+    {
+      aplMedecins && (
+        <div class="mt-6 grid gap-6 lg:grid-cols-2">
+          <div class={carte}>
+            <h3 class="flex items-center gap-2 font-display text-xl font-bold"><Icon name="sante" class="h-6 w-6 text-loire" /> Accès aux médecins généralistes</h3>
+            <p class="mt-2 text-sm text-ink-2">
+              L'<strong>accessibilité potentielle localisée (APL)</strong> compte les consultations de médecine générale réellement accessibles
+              à chaque habitant par an, en tenant compte des médecins des communes voisines (selon le temps de trajet), de leur activité et de l'âge des habitants.
+            </p>
+            <p class="mt-4 font-display text-5xl font-extrabold tracking-tight">{formatNumber(aplMedecins.apl, 1)}</p>
+            <p class="text-sm text-ink-2">consultations accessibles par habitant et par an en {aplMedecins.annee}</p>
+            <div class="mt-4">
+              <MiniCompare info={methode('apl_medecins')} items={versusApl(aplMedecins.apl, aplMedecins.apl_37, aplMedecins.apl_france)} />
+            </div>
+            <div class="mt-6 max-w-md">
+              <RankGauge info={methode('apl_medecins')} label="Accès aux médecins généralistes" rank={aplMedecins.rang} total={aplMedecins.nb_communes} icon="sante" ends={['accès le meilleur', 'accès le moins bon']} />
+            </div>
+            <p class="mt-4 text-sm text-ink-2">
+              Luynes est {positionApl(aplMedecins.apl, aplMedecins.apl_france)} de la moyenne nationale ({formatNumber(aplMedecins.apl_france, 1)}) et {positionApl(aplMedecins.apl, aplMedecins.apl_37)} de la moyenne
+              d'Indre-et-Loire ({formatNumber(aplMedecins.apl_37, 1)}) : {formatRankOf(aplMedecins.rang, aplMedecins.nb_communes)}.
+              En ne comptant que les médecins de 65 ans ou moins, l'indicateur est de {formatNumber(aplMedecins.apl_65_ou_moins, 1)}.
+            </p>
+            <p class="mt-2 text-sm text-ink-2">
+              Repère officiel : sous {formatNumber(aplMedecins.seuil, 1)} consultations par an et par habitant, un territoire est classé automatiquement « zone d'intervention
+              prioritaire » (arrêté du 13 novembre 2017) ; {formatNumber(aplMedecins.communes_sous_seuil)} communes d'Indre-et-Loire sont sous ce seuil en {aplMedecins.annee}, Luynes {aplMedecins.apl < aplMedecins.seuil ? 'en fait partie' : "n'en fait pas partie"}.
+            </p>
+          </div>
+          <div class={carte}>
+            <h3 class="font-display text-xl font-bold">Évolution de l'accès aux médecins</h3>
+            <p class="mt-1 text-sm text-ink-2">Consultations accessibles par habitant et par an, de {xsApl[0]} à {aplMedecins.annee}.</p>
+            <div class="mt-4">
+              <LineChart info={methode('apl_medecins')}
+                xs={xsApl}
+                series={seriesApl}
+                xTicks={xsApl}
+                heightClass="h-44 sm:h-52"
+                ariaLabel={`Accès aux médecins généralistes (APL) à Luynes, en Indre-et-Loire et en France, de ${xsApl[0]} à ${aplMedecins.annee}`}
+                tableCaption="Accessibilité potentielle localisée aux médecins généralistes (consultations accessibles par habitant et par an)"
+              />
+            </div>
+          </div>
+        </div>
+      )
+    }
+
+    {
+      aplAutres.length > 0 && (
+        <div class={`${carte} mt-6`}>
+          <h3 class="font-display text-xl font-bold">Accès aux autres professionnels de santé</h3>
+          <p class="mt-1 text-sm text-ink-2">
+            Équivalents temps plein accessibles pour 100 000 habitants en {aplMedecins?.annee}, temps de trajet compris (APL).
+          </p>
+          <ul class="mt-2 grid gap-x-8 sm:grid-cols-2">
+            {
+              aplAutres.map((a) => (
+                <li class="mt-4">
+                  <p class="text-sm font-medium">{LIBELLES_PROFESSIONS[a.profession]} <span class="font-normal text-ink-2">· {formatRankOf(a.rang, a.nb_communes)}</span></p>
+                  <MiniCompare info={methode('apl_autres')} items={versusApl(a.apl, a.apl_37, a.apl_france)} />
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      )
+    }
   </section>
 
   <section id="ecoles" aria-labelledby="ecoles-titre" class="reveal mt-20 scroll-mt-24 sm:mt-28">

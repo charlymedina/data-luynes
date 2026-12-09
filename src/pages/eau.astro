@@ -8,10 +8,10 @@ import RankGauge from '../components/charts/RankGauge.astro';
 import ColumnChart, { type Column } from '../components/charts/ColumnChart.astro';
 import InfoTip from '../components/InfoTip.astro';
 import SourcesMethode from '../components/SourcesMethode.astro';
-import { anneesEau, anneesPompage, LIMITE_NITRATES, ouvragesPompage, resumeEau as r, resumePompage as p, reseauEau as reseau } from '../data/eau';
+import { anneesEau, anneesPompage, calendrierRestrictions, NIVEAUX_RESTRICTION, restrictionsEau, restrictionsRecentes, LIMITE_NITRATES, ouvragesPompage, resumeEau as r, resumePompage as p, reseauEau as reseau } from '../data/eau';
 import { CREDITS_EAU } from '../data/credits';
 import { methode } from '../data/methodes';
-import { formatNumber, formatOneDecimal } from '../lib/format';
+import { formatDate, formatNumber, formatOneDecimal } from '../lib/format';
 import { faitsEau } from '../lib/faits-eau';
 
 const titreH2 = 'font-display text-4xl font-extrabold tracking-tight sm:text-5xl';
@@ -51,6 +51,28 @@ const colonnesPompage: Column[] = anneesPompage
     display: formatNumber((a.potable_m3 ?? 0) / 1000),
     highlight: a.annee === p.annee,
   }));
+/** Restrictions de sécheresse : colonnes par année et calendrier (un carré par jour, du 1er avril au 31 octobre). */
+const colonnesRestrictions: Column[] = restrictionsEau.map((a) => ({
+  label: `’${String(a.annee).slice(2)}`,
+  fullLabel: a.en_cours ? `${a.annee} (en cours)` : String(a.annee),
+  value: a.jours,
+  display: formatNumber(a.jours),
+  highlight: a.en_cours,
+}));
+const dernierJour = restrictionsRecentes?.derniere_date ?? '';
+/** Début de chaque mois dans le calendrier (position du 1er jour du mois, en nombre de jours depuis le 1er avril). */
+const MOIS_CALENDRIER = ['avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.'].map((nom, i) => ({
+  nom,
+  jour: Math.round((Date.UTC(2001, 3 + i, 1) - Date.UTC(2001, 3, 1)) / 86_400_000),
+}));
+const JOURS_CALENDRIER = 214;
+/** Teinte du niveau (échelle d'une seule couleur : plus c'est foncé, plus la restriction est stricte). */
+const teinte = (niveau: number): string =>
+  niveau === 0 ? 'var(--color-line)' : `color-mix(in oklab, var(--chart-2) ${[0, 30, 55, 80, 100][niveau] ?? 100}%, var(--color-surface))`;
+const resumeJours = (a: (typeof restrictionsEau)[number]): string =>
+  a.jours === 0
+    ? 'aucune restriction'
+    : NIVEAUX_RESTRICTION.filter((n) => a[n.cle] > 0).map((n) => `${formatNumber(a[n.cle])} j. ${n.libelle.toLowerCase()}`).join(', ');
 const anneesNonConformes = anneesEau.filter((a) => a.non_conformes_bact + a.non_conformes_pc > 0).map((a) => a.annee);
 // Jauge des nitrates : position de la moyenne de Luynes et du département sur l'échelle 0 → limite de 50 mg/L
 const pctLimite = (v: number): number => Math.min(100, (100 * v) / LIMITE_NITRATES);
@@ -114,6 +136,109 @@ const pctLimite = (v: number): number => Math.min(100, (100 * v) / LIMITE_NITRAT
       </div>
     </div>
   </section>
+
+  {
+    restrictionsRecentes && (
+      <section id="secheresse" aria-labelledby="secheresse-titre" class="reveal mt-20 scroll-mt-24 sm:mt-28">
+        <h2 id="secheresse-titre" class={titreH2}>Restrictions d'eau en cas de sécheresse</h2>
+        <p class="mt-4 max-w-2xl text-ink-2">
+          Quand les rivières et les nappes baissent, le préfet peut limiter certains usages de l'eau (arrosage, lavage, remplissage des piscines…).
+          Quatre niveaux, du plus léger au plus strict : <strong>vigilance</strong>, <strong>alerte</strong>, <strong>alerte renforcée</strong> et <strong>crise</strong>.
+          Chaque jour est compté une fois, au niveau le plus strict en vigueur à Luynes.
+        </p>
+        <div class="mt-8 grid gap-4 sm:grid-cols-2">
+          <KeyFigure tone="loire" icon="goutte" label={`Jours sous restriction en ${restrictionsRecentes.annee}${restrictionsRecentes.en_cours ? ` (au ${formatDate(dernierJour)})` : ''}`} value={restrictionsRecentes.jours} unit={restrictionsRecentes.jours > 1 ? 'jours' : 'jour'} info={methode('eau_restrictions')}>
+            <p class="mt-4 text-sm opacity-90">{resumeJours(restrictionsRecentes)}.</p>
+          </KeyFigure>
+          <div class={carte}>
+            <h3 class="flex items-center gap-2 font-display text-xl font-bold">Dans le département <InfoTip methode={methode('eau_restrictions')} label="Restrictions, comparaison avec le département" /></h3>
+            <p class="mt-1 text-sm text-ink-2">Jours sous restriction en {restrictionsRecentes.annee}.</p>
+            <MiniCompare items={versus(restrictionsRecentes.jours, restrictionsRecentes.jours_37_moyenne, (v) => `${formatNumber(v, v % 1 === 0 ? 0 : 1)} j.`)} />
+            <p class="mt-3 text-xs text-ink-2">
+              {formatNumber(restrictionsRecentes.communes_touchees)} communes sur {formatNumber(restrictionsRecentes.nb_communes)} ont connu au moins une restriction ;
+              le maximum du département est de {formatNumber(restrictionsRecentes.jours_37_max)} jours. Avant 2025, les zones d'alerte étaient de grands bassins :
+              beaucoup de communes voisines avaient donc les mêmes niveaux.
+            </p>
+          </div>
+        </div>
+        <div class:list={['mt-6', carte]}>
+          <p class="text-sm font-semibold">Jours sous restriction par année</p>
+          <ColumnChart info={methode('eau_restrictions')}
+            columns={colonnesRestrictions}
+            unit="jours"
+            headers={['Année', 'Jours sous restriction']}
+            ariaLabel={`Jours sous restriction d'eau à Luynes de ${restrictionsEau[0]?.annee} à ${restrictionsRecentes.annee} : ${formatNumber(restrictionsRecentes.jours)} en ${restrictionsRecentes.annee}.`}
+            tableCaption="Jours sous restriction d'eau (sécheresse) à Luynes par année"
+          />
+          <p class="mt-3 text-xs text-ink-2">
+            Série depuis {restrictionsEau[0]?.annee}, première année où une restriction est recensée dans le département. Avant 2022, la source est moins détaillée
+            (certains niveaux ne sont pas distingués) : les anciennes années se comparent avec prudence.
+          </p>
+        </div>
+        <div class:list={['mt-6', carte]}>
+          <h3 class="flex items-center gap-2 font-display text-xl font-bold">Calendrier des étés <InfoTip methode={methode('eau_restrictions_calendrier')} label="Calendrier des restrictions" /></h3>
+          <p class="mt-1 text-sm text-ink-2">Un carré par jour, du 1ᵉʳ avril au 31 octobre. Plus la couleur est foncée, plus la restriction est stricte.</p>
+          <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs" aria-label="Légende du calendrier">
+            <li class="flex items-center gap-2"><span class="h-3 w-3 rounded-sm" style={`background: ${teinte(0)}`}></span>Aucune restriction</li>
+            {NIVEAUX_RESTRICTION.map((n) => <li class="flex items-center gap-2"><span class="h-3 w-3 rounded-sm" style={`background: ${teinte(n.niveau)}`}></span>{n.libelle}</li>)}
+          </ul>
+          <div class="mt-4 space-y-2">
+            <div class="flex items-end gap-2">
+              <span class="w-10 shrink-0"></span>
+              <div class="relative h-4 flex-1" aria-hidden="true">
+                {MOIS_CALENDRIER.map((m) => <span class="absolute text-[0.65rem] leading-none text-ink-2" style={`left: ${(100 * m.jour) / JOURS_CALENDRIER}%`}>{m.nom}</span>)}
+              </div>
+            </div>
+            {
+              [...calendrierRestrictions].reverse().map((c) => {
+                const ligne = restrictionsEau.find((a) => a.annee === c.annee);
+                return (
+                  <div class="flex items-center gap-2">
+                    <span class="tabular w-10 shrink-0 text-xs font-medium">{c.annee}</span>
+                    <div
+                      class="grid h-4 flex-1 overflow-hidden rounded-sm"
+                      style={`grid-template-columns: repeat(${JOURS_CALENDRIER}, minmax(0, 1fr))`}
+                      role="img"
+                      aria-label={`${c.annee} : ${ligne ? resumeJours(ligne) : 'aucune restriction'}`}
+                    >
+                      {[...c.jours].map((n) => <span style={`background: ${teinte(Number(n))}`}></span>)}
+                    </div>
+                  </div>
+                );
+              })
+            }
+          </div>
+          <p class="mt-4 text-xs text-ink-2">
+            Les jours en dehors d'avril à octobre (ex. fin d'année) comptent dans les totaux mais n'apparaissent pas dans le calendrier.
+          </p>
+          <details class="mt-4 text-sm">
+            <summary class="cursor-pointer font-medium">Voir le détail par niveau (tableau)</summary>
+            <div class="mt-3 overflow-x-auto">
+              <table class="tabular w-full min-w-[28rem] text-left text-sm">
+                <caption class="sr-only">Jours sous restriction d'eau à Luynes, par année et par niveau</caption>
+                <thead>
+                  <tr class="border-b border-line text-xs text-ink-2">
+                    <th scope="col" class="py-2 pr-3">Année</th>
+                    {NIVEAUX_RESTRICTION.map((n) => <th scope="col" class="py-2 pr-3">{n.libelle}</th>)}
+                    <th scope="col" class="py-2">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[...restrictionsEau].reverse().map((a) => (
+                    <tr class="border-b border-line">
+                      <th scope="row" class="py-2 pr-3 font-medium">{a.annee}{a.en_cours ? ' (en cours)' : ''}</th>
+                      {NIVEAUX_RESTRICTION.map((n) => <td class="py-2 pr-3">{formatNumber(a[n.cle])}</td>)}
+                      <td class="py-2 font-semibold">{formatNumber(a.jours)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </section>
+    )
+  }
 
   <section id="nitrates" aria-labelledby="nitrates-titre" class="reveal mt-20 scroll-mt-24 sm:mt-28">
     <h2 id="nitrates-titre" class={titreH2}>Les nitrates</h2>

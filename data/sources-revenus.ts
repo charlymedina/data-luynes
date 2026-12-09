@@ -89,3 +89,48 @@ export const SOURCES_REVENUS: readonly Source[] = [
     url: `${MELODI}/DS_RP_LOGEMENT_PRINC?${TROIS_TERRITOIRES}&OCS=DW_MAIN&RP_MEASURE=DWELLINGS&NOR=_T&TDW=_T&TSH=_T&CARPARK=_T&CARS=_T&NRG_SRC=_T&L_STAY=_T&maxResult=10000`,
   },
 ];
+
+/**
+ * Impôt sur le revenu par commune (IRCOM, DGFiP) : version filtrable publiée par la Région Centre-Val de Loire
+ * (un jeu par année de revenus, « revenus-AAAA-des-foyers-fiscaux-en-region-centre-val-de-loire », Licence Ouverte 2.0).
+ * On ne garde que l'Indre-et-Loire (272 communes, ≈ 90 Ko par année) au lieu des zips nationaux de ≈ 18 Mo.
+ * Les montants sont en MILLIERS d'euros. Les années disponibles sont sondées à chaque construction (une nouvelle
+ * année apparaît toute seule) ; la série commence en 2018 (le jeu 2018 est le plus ancien de la Région).
+ * Temps de téléchargement ajouté : < 5 secondes.
+ */
+const IRCOM_REGION = 'https://data.centrevaldeloire.fr/api/explore/v2.1/catalog/datasets';
+const IRCOM_PREMIERE_ANNEE = 2018;
+
+async function jeuIrcomExiste(annee: number): Promise<boolean> {
+  const url = `${IRCOM_REGION}/revenus-${annee}-des-foyers-fiscaux-en-region-centre-val-de-loire/records?limit=0`;
+  for (let essai = 1; essai <= 3; essai++) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+      if (response.ok) return true;
+      if (response.status === 404) return false;
+    } catch {
+      // panne réseau passagère : nouvel essai
+    }
+  }
+  throw new Error(`jeu IRCOM ${annee} : réponse impossible après 3 essais`);
+}
+
+/** Une adresse par année de revenus publiée, de 2018 jusqu'à la première année absente. */
+async function exportsIrcom(): Promise<string[]> {
+  const where = encodeURIComponent('nom_departement="Indre-et-Loire"');
+  const urls: string[] = [];
+  for (let annee = IRCOM_PREMIERE_ANNEE; await jeuIrcomExiste(annee); annee++) {
+    urls.push(`${IRCOM_REGION}/revenus-${annee}-des-foyers-fiscaux-en-region-centre-val-de-loire/exports/json?where=${where}`);
+  }
+  if (urls.length === 0) throw new Error('aucun jeu IRCOM trouvé');
+  return urls;
+}
+
+export const SOURCES_IRCOM: readonly Source[] = [
+  {
+    id: 'ircom',
+    description: "Impôt sur le revenu des communes d'Indre-et-Loire, une année de revenus par fichier, montants en milliers d'euros (DGFiP, IRCOM, via la Région Centre-Val de Loire)",
+    url: exportsIrcom,
+    format: 'fichiers',
+  },
+];

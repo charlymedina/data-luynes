@@ -60,7 +60,7 @@ Sources publiques ──► data/raw/ ──► requêtes SQL (DuckDB) ──►
    ou « csv-extrait » (gros CSV lus en continu, seules les lignes du filtre sont gardées).
 2. Les **archives** (`data/archive/`) gardent ce que les producteurs ne publient plus ou qui est trop lourd à
    retélécharger : ventes DVF anciennes (`dvf/`), accidents de l'Indre-et-Loire (`baac/`), résultats électoraux
-   (`elections/`). Elles sont mises à jour par `scripts/archive-*.ts` et enregistrées automatiquement dans le dépôt
+   (`elections/`), restrictions d'eau VigiEau (`vigieau/`, historique de ≈ 600 Mo lu une seule fois). Elles sont mises à jour par `scripts/archive-*.ts` et enregistrées automatiquement dans le dépôt
    par GitHub Actions quand elles changent (commit « chore: archives de données… » du robot).
 3. Les requêtes `data/sql/*.sql` produisent les JSON du site :
    - un fichier `<nom>.sql` = un fichier `src/data/generated/<nom>.json` ;
@@ -77,7 +77,7 @@ data-luynes/
 │   ├── sources.ts, sources-<thème>.ts   # sources téléchargées (→ data/raw/, non versionné)
 │   ├── sql/*.sql                        # requêtes DuckDB : un .sql = un .json (_*.sql = vues partagées)
 │   ├── sql/baac/, sql/elections/        # requêtes de fabrication des archives
-│   ├── archive/{dvf,baac,elections}/    # archives versionnées (Parquet + manifest.json)
+│   ├── archive/{dvf,baac,elections,vigieau}/    # archives versionnées (Parquet + manifest.json)
 │   ├── reference/                       # petites tables de référence (libellés des équipements INSEE, noms de rues)
 │   └── tests/*.sql                      # tests de cohérence en SQL (zéro ligne = OK)
 ├── scripts/

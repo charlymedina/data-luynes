@@ -2,7 +2,7 @@
  * Anecdotes « Le saviez-vous ? » du thème « Vie quotidienne », calculées à partir des données (jamais écrites à la main).
  * Ton neutre : on décrit ce qui est au-dessus ET en dessous du département.
  */
-import { anneesCovoiturage, dernierTrimestreFibre, libelleTrimestre, premierTrimestreFibre, resumeDae as d, resumeFibre as f, resumeMobilier as m, trimestresFibre } from '../data/quotidien';
+import { anneesCovoiturage, dernierTrimestreFibre, libelleTrimestre, premierTrimestreFibre, resumeDae as d, resumeFibre as f, resumeMobilier as m, resumePoste as poste, formatHeure, trimestresFibre } from '../data/quotidien';
 import { formatNumber, formatOneDecimal, formatRankOf } from './format';
 
 export function faitsQuotidien(): string[] {
@@ -36,5 +36,10 @@ export function faitsQuotidien(): string[] {
   liste.push(
     `Luynes compte ${formatNumber(m.verre)} points d'apport volontaire du verre : un pour ${formatNumber(m.verre_habitants_par_point)} habitants, contre un pour ${formatNumber(m.verre_habitants_par_point_metropole)} dans l'ensemble des communes de Tours Métropole.`,
   );
+  if (poste.levee_semaine_tardive) {
+    liste.push(
+      `Les ${formatNumber(poste.boites)} boîtes aux lettres de rue de Luynes sont relevées en semaine entre ${formatHeure(poste.levee_semaine_matinale)} et ${formatHeure(poste.levee_semaine_tardive)} : ${formatOneDecimal(poste.pour_1000)} boîtes pour 1 000 habitants, contre ${formatOneDecimal(poste.pour_1000_37)} en Indre-et-Loire (${formatRankOf(poste.rang, poste.nb_communes)}).`,
+    );
+  }
   return liste;
 }
