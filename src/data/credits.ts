@@ -223,6 +223,12 @@ const DECP: FooterSource = {
   detail: 'marchés publics attribués par la mairie — Licence Ouverte 2.0',
 };
 
+const DECP_ENRICHIES: FooterSource = {
+  nom: 'DECP consolidées et enrichies (Koumoul, data.gouv.fr)',
+  url: 'https://koumoul.com/datasets/donnees-essentielles-de-la-commande-publique-consolidees-format-tabulaire',
+  detail: 'chantiers et marchés d\'autres acheteurs publics à Luynes, entreprises luynoises titulaires — Licence Ouverte 2.0',
+};
+
 const BOAMP: FooterSource = {
   nom: 'BOAMP — bulletin officiel des annonces de marchés publics (DILA)',
   url: 'https://boamp-datadila.opendatasoft.com/explore/dataset/boamp/',
@@ -318,7 +324,7 @@ export const CREDITS_DELINQUANCE: readonly FooterSource[] = [SSMSI];
 export const CREDITS_EQUIPEMENTS: readonly FooterSource[] = [INSEE_BPE, DREES_APL, EDUCATION_NATIONALE, BIBLIOTHEQUES, MA_CANTINE, API_GEO];
 export const CREDITS_ENERGIE: readonly FooterSource[] = [AGENCE_ORE, ODRE_SOLAIRE, SDES_PARC, IRVE, API_GEO];
 export const CREDITS_ACCIDENTS: readonly FooterSource[] = [ONISR_BAAC, API_GEO, OPENFREEMAP];
-export const CREDITS_BUDGET: readonly FooterSource[] = [DGFIP_COMPTES, DGFIP_BALANCES, DECP, BOAMP, RNE, INSEE_RECENSEMENT, API_GEO];
+export const CREDITS_BUDGET: readonly FooterSource[] = [DGFIP_COMPTES, DGFIP_BALANCES, DECP, DECP_ENRICHIES, BOAMP, RNE, INSEE_RECENSEMENT, API_GEO];
 export const CREDITS_REVENUS: readonly FooterSource[] = [INSEE_REVENUS_EMPLOI, DGFIP_IRCOM, CAF, API_GEO];
 export const CREDITS_IMMOBILIER: readonly FooterSource[] = [DVF, CARTE_LOYERS, ADEME_DPE, API_GEO, OPENFREEMAP];
 export const CREDITS_PATRIMOINE: readonly FooterSource[] = [MERIMEE, PALISSY, BD_TOPO, INSEE_LOGEMENTS, GEORISQUES, PPRI_DDT, API_GEO, OPENFREEMAP];

@@ -11,6 +11,8 @@
  *    - balances comptables de la commune (DGFiP, compte par compte, un jeu par année) et des communes de France
  *      (uniquement les comptes utiles, dernière année) pour comparer avec les communes de même taille ;
  *    - marchés publics attribués (DECP consolidées, data.gouv.fr) ;
+ *    - chantiers et contrats d'autres acheteurs à Luynes, et entreprises luynoises titulaires de marchés
+ *      (DECP consolidées et enrichies par Koumoul, filtrées côté serveur) ;
  *    - appels d'offres publiés (BOAMP, DILA) ;
  *    - répertoire national des élus (ministère de l'Intérieur), sans nom ni prénom sauf pour le maire.
  */
@@ -118,7 +120,25 @@ async function adresseFinale(url: string): Promise<string> {
   return response.headers.get('location') ?? url;
 }
 
-const TABULAR_RNE = 'https://tabular-api.data.gouv.fr/api/resources/d5f400de-ae3f-4966-8cb6-a85c70c6c24a/data/';
+/**
+ * DECP consolidées et enrichies (Koumoul, catalogue ADEME, Licence Ouverte 2.0), API data-fair sans clé.
+ * Le jeu fait ≈ 3,4 millions de lignes : le serveur filtre (recherche texte « q » ou filtre exact sur une colonne)
+ * et ne renvoie que ces colonnes, en CSV (quelques centaines de lignes). Les noms de colonnes de « select » sont en minuscules.
+ */
+const DECP_ADEME = 'https://koumoul.com/data-fair/api/v1/datasets/donnees-essentielles-de-la-commande-publique-consolidees-format-tabulaire/lines';
+const COLONNES_DECP_ADEME = [
+  'uid', 'id', 'nature', 'acheteur_id', 'acheteur_nom', 'acheteur_departement_code', 'acheteur_commune_code',
+  'titulaire_id', 'titulaire_nom', 'titulaire_categorie', 'titulaire_commune_code', 'titulaire_commune_nom',
+  'objet', 'montant', 'montant_anomalie', 'procedure', 'datenotification', 'lieuexecution_code', 'lieuexecution_typecode',
+  'codecpv', 'modification_id', 'donneesactuelles', 'idaccordcadre',
+].join(',');
+
+function decpAdeme(filtre: Record<string, string>): string {
+  const parametres = new URLSearchParams({ ...filtre, format: 'csv', size: '10000', select: COLONNES_DECP_ADEME });
+  return `${DECP_ADEME}?${parametres.toString()}`;
+}
+
+const TABULAR_RNE ='https://tabular-api.data.gouv.fr/api/resources/d5f400de-ae3f-4966-8cb6-a85c70c6c24a/data/';
 const COMMUNE_RNE = 'Code%20de%20la%20commune__exact=37139';
 /** Colonnes du répertoire des élus SANS le nom ni le prénom (agrégats uniquement). */
 const COLONNES_CONSEIL = [
@@ -173,6 +193,20 @@ const SOURCES_VIE_MUNICIPALE: readonly Source[] = [
       'montant', 'type', 'procedure', 'dateNotification', 'datePublicationDonnees', 'dureeMois', 'modification_id',
       'donneesActuelles', 'idAccordCadre', 'montant_anomalie',
     ],
+  },
+  {
+    id: 'decp_ademe_luynes',
+    description: 'Marchés publics citant « Luynes » (DECP consolidées et enrichies, API Koumoul / catalogue ADEME)',
+    url: decpAdeme({ q: 'luynes', q_mode: 'complete' }),
+    format: 'fichiers',
+    nomFichier: 'decp.csv',
+  },
+  {
+    id: 'decp_ademe_titulaires',
+    description: 'Marchés publics remportés par des entreprises dont la commune est Luynes (DECP consolidées et enrichies)',
+    url: decpAdeme({ titulaire_commune_code_eq: '37139' }),
+    format: 'fichiers',
+    nomFichier: 'decp.csv',
   },
   {
     id: 'boamp_luynes',

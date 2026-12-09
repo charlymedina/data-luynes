@@ -23,6 +23,10 @@ async function main(): Promise<void> {
       await connection.run(`CREATE VIEW ${table} AS SELECT * FROM read_json('${path.join(GENERATED_DIR, fichier)}')`);
     }
 
+    // Macros et vues partagées de data/sql/_decp_ademe.sql (détection des personnes physiques, lecture des DECP enrichies) :
+    // les tests data/tests/21_decp_ademe.sql s'en servent.
+    await connection.run(await readFile(path.join('data/sql', '_decp_ademe.sql'), 'utf8'));
+
     const tests = (await readdir(TESTS_DIR)).filter((f) => f.endsWith('.sql')).sort();
     for (const test of tests) {
       const sql = await readFile(path.join(TESTS_DIR, test), 'utf8');

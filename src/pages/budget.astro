@@ -18,16 +18,19 @@ import {
   anneesElus,
   anneesSubventions,
   appelsOffres,
+  chantiers,
   comparaison,
   conseil,
   dateLongue,
   derniereAnnee as derniereAnneeBalance,
+  entreprisesLuynoises,
   maire,
   marches,
   premiereAnnee as premiereAnneeBalance,
   premierePublication,
   professions,
   tranchesAge,
+  type Chantier,
   type Comparaison,
 } from '../data/budget-vie-municipale';
 import { CREDITS_BUDGET } from '../data/credits';
@@ -110,6 +113,37 @@ const anneesAppels: AnneeCompte[] = (() => {
 
 const elusFemmesPop = conseil.part_femmes_population;
 
+// Chantiers et contrats d'autres acheteurs à Luynes : une carte par acheteur (le plus cité d'abord), les années du plus récent au plus ancien.
+const NB_TITULAIRES_AFFICHES = 4;
+/** Au-delà, la liste d'un acheteur est repliée (une carte reste lisible d'un coup d'œil). */
+const NB_CHANTIERS_OUVERT = 6;
+interface GroupeAcheteur {
+  acheteur: string;
+  total: number;
+  annees: { annee: number | null; items: Chantier[] }[];
+}
+const groupesChantiers: GroupeAcheteur[] = [...new Set(chantiers.map((c) => c.acheteur))]
+  .map((acheteur) => {
+    const items = chantiers.filter((c) => c.acheteur === acheteur);
+    const annees = [...new Set(items.map((c) => c.annee))]
+      .sort((a, b) => (a === null ? 1 : b === null ? -1 : b - a))
+      .map((annee) => ({ annee, items: items.filter((c) => c.annee === annee) }));
+    return { acheteur, total: items.length, annees };
+  })
+  .sort((a, b) => b.total - a.total || a.acheteur.localeCompare(b.acheteur, 'fr'));
+const anneesChantiers: AnneeCompte[] = (() => {
+  const datees = chantiers.flatMap((c) => (c.annee === null ? [] : [c.annee]));
+  const min = Math.min(...datees);
+  const max = Math.max(...datees);
+  return Array.from({ length: max - min + 1 }, (_, i) => ({ annee: min + i, nombre: datees.filter((a) => a === min + i).length }));
+})();
+const plafondChantier = (c: Chantier): string => {
+  if (c.plafond_max === null) return 'Plafond non renseigné';
+  const min = c.plafond_min ?? c.plafond_max;
+  return min === c.plafond_max ? `Plafond du contrat : ${euros(c.plafond_max)}` : `Plafonds des contrats : de ${euros(min)} à ${euros(c.plafond_max)}`;
+};
+const periodeEntreprise = (debut: number, fin: number): string => (debut === fin ? `en ${debut}` : `de ${debut} à ${fin}`);
+
 const sommaire: { id: string; label: string }[] = [
   { id: 'repartition', label: 'Dépenses et recettes' },
   { id: 'dette', label: 'Dette' },
@@ -119,6 +153,8 @@ const sommaire: { id: string; label: string }[] = [
   { id: 'subventions', label: 'Subventions' },
   { id: 'elus', label: 'Indemnités des élus' },
   { id: 'marches', label: 'Marchés publics' },
+  { id: 'chantiers', label: 'Chantiers à Luynes' },
+  { id: 'entreprises', label: 'Entreprises luynoises' },
   { id: 'conseil', label: 'Conseil municipal' },
   { id: 'lexique', label: 'Lexique' },
 ];
@@ -441,6 +477,102 @@ const sommaire: { id: string; label: string }[] = [
         </ul>
       </details>
     </div>
+  </section>
+
+  <section id="chantiers" aria-labelledby="chantiers-titre" class={section}>
+    <h2 id="chantiers-titre" class={titreH2}>Les chantiers et contrats publics à Luynes</h2>
+    <p class="mt-4 max-w-2xl text-ink-2">
+      Marchés passés par d'autres acheteurs publics que la mairie (métropole, bailleurs sociaux, département, hôpital…) pour des travaux ou des services à Luynes,
+      tels qu'ils figurent dans la base nationale de la commande publique.
+    </p>
+    <p class="mt-4 max-w-2xl rounded-2xl bg-accent-soft p-4 text-sm leading-relaxed text-ink">
+      <strong>À lire avant les montants.</strong> Ce sont des <strong>plafonds de contrat</strong> (le maximum que le contrat peut atteindre), pas des dépenses réelles : ils ne s'additionnent pas, et aucun total n'est donné.
+      Un marché « sur plusieurs communes » ne concerne Luynes qu'en partie. Seuls les marchés déclarés par leurs acheteurs figurent dans la base : la liste est incomplète.
+    </p>
+    <div class:list={['mt-6', carte]}>
+      <AnnualStrip info={methode('chantiers_luynes')} label="Marchés d'autres acheteurs publics à Luynes, par année de notification" values={anneesChantiers} />
+    </div>
+    <div class="mt-6 grid gap-6 lg:grid-cols-2">
+      {
+        groupesChantiers.map((groupe) => (
+          <div class={carte}>
+            <h3 class="flex items-start justify-between gap-3 font-display text-xl font-bold">
+              <span class="min-w-0 break-words">{groupe.acheteur}</span>
+              <span class="shrink-0 rounded-full bg-loire-soft px-3 py-1 text-sm font-semibold text-loire">{formatNumber(groupe.total)}</span>
+            </h3>
+            <details class="mt-3" open={groupe.total <= NB_CHANTIERS_OUVERT}>
+              <summary class="cursor-pointer text-sm text-ink-2">Voir {groupe.total > 1 ? `les ${formatNumber(groupe.total)} marchés` : 'le marché'}</summary>
+              {
+                groupe.annees.map((a) => (
+                  <div class="mt-4">
+                    <p class="text-sm font-semibold text-loire">{a.annee ?? 'Année non renseignée'}</p>
+                    <ul class="mt-1 divide-y divide-line">
+                      {
+                        a.items.map((c) => (
+                          <li class="py-3">
+                            <p class="text-sm font-semibold break-words text-ink">{c.objet}</p>
+                            <p class="mt-0.5 text-sm break-words text-ink-2">
+                              {c.titulaires.length > 0 ? c.titulaires.slice(0, NB_TITULAIRES_AFFICHES).join(', ') : 'Titulaire non nommé'}
+                              {c.titulaires.length > NB_TITULAIRES_AFFICHES ? ` et ${formatNumber(c.titulaires.length - NB_TITULAIRES_AFFICHES)} autres` : ''}
+                              {c.titulaires_masques > 0 && c.titulaires.length > 0 ? ` et ${formatNumber(c.titulaires_masques)} titulaire${c.titulaires_masques > 1 ? 's' : ''} dont le nom n'est pas repris` : ''}
+                              {c.date_notification ? ` · notifié le ${dateLongue(c.date_notification)}` : ''}
+                            </p>
+                            <p class="tabular mt-0.5 text-sm text-ink-2">
+                              {plafondChantier(c)}
+                              {c.plafond_technique && <span class="block text-xs">valeur technique de plafond, sans lien avec la dépense réelle</span>}
+                            </p>
+                            {(c.plusieurs_communes || c.marches > 1) && (
+                              <p class="mt-1 flex flex-wrap gap-2 text-xs">
+                                {c.plusieurs_communes && <span class="rounded-full bg-loire-soft px-2 py-0.5 text-ink">Marché sur plusieurs communes</span>}
+                                {c.marches > 1 && <span class="rounded-full bg-loire-soft px-2 py-0.5 text-ink">{formatNumber(c.marches)} marchés regroupés (lots)</span>}
+                              </p>
+                            )}
+                          </li>
+                        ))
+                      }
+                    </ul>
+                  </div>
+                ))
+              }
+            </details>
+          </div>
+        ))
+      }
+    </div>
+    <p class="mt-4 max-w-2xl text-sm text-ink-2">
+      Une ligne = un marché, après regroupement des lignes répétées pour chaque membre d'un groupement ou chaque modification. Les titulaires dont le nom ressemble à une personne physique ne sont pas nommés.
+      <InfoTip methode={methode('chantiers_luynes')} label="Chantiers et contrats publics à Luynes" />
+    </p>
+  </section>
+
+  <section id="entreprises" aria-labelledby="entreprises-titre" class={section}>
+    <h2 id="entreprises-titre" class={titreH2}>Entreprises luynoises titulaires de marchés publics</h2>
+    <p class="mt-4 max-w-2xl text-ink-2">
+      Entreprises dont l'établissement est situé à Luynes et qui ont remporté des marchés auprès d'acheteurs publics, à Luynes ou ailleurs en France.
+      Seules les entreprises (personnes morales) sont listées, sans montant.
+    </p>
+    <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        entreprisesLuynoises.map((e) => (
+          <div class={carte}>
+            <h3 class="font-display text-xl font-bold break-words">{e.entreprise}</h3>
+            <p class="mt-2 text-sm text-ink-2">
+              <strong class="text-ink">{formatNumber(e.marches)} marché{e.marches > 1 ? 's' : ''}</strong> {periodeEntreprise(e.premiere_annee, e.derniere_annee)}
+              {e.notifications > e.marches ? ` (${formatNumber(e.notifications)} notifications, avenants et bons de commande compris)` : ''}
+            </p>
+            <p class="mt-2 text-sm break-words text-ink-2">
+              {e.nb_acheteurs > e.principaux_acheteurs.length ? 'Notamment pour : ' : 'Pour : '}{e.principaux_acheteurs.join(', ')}
+              {e.nb_acheteurs > e.principaux_acheteurs.length ? ` (${formatNumber(e.nb_acheteurs)} acheteurs au total)` : ''}
+            </p>
+          </div>
+        ))
+      }
+    </div>
+    <p class="mt-4 max-w-2xl text-sm text-ink-2">
+      Un titulaire dont le nom ressemble à une personne physique (nom-prénom, entrepreneur individuel) est volontairement exclu, par précaution pour la vie privée :
+      une entreprise portant un nom de personne peut donc manquer. La liste ne couvre que les marchés publiés dans la base nationale.
+      <InfoTip methode={methode('entreprises_luynoises')} label="Entreprises luynoises titulaires de marchés publics" />
+    </p>
   </section>
 
   <section id="conseil" aria-labelledby="conseil-titre" class={section}>

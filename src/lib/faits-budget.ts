@@ -7,9 +7,11 @@ import {
   anneesElus,
   anneesSubventions,
   appelsOffres,
+  chantiers,
   comparaison,
   conseil,
   derniereAnnee,
+  entreprisesLuynoises,
   marches,
   premiereAnnee,
   professions,
@@ -69,6 +71,23 @@ function faitsVieMunicipale(): string[] {
   }
   if (marches.length > 0) {
     faits.push(`Les marchés publics de la commune ne figurent dans la base nationale que depuis que la mairie a commencé à y publier ses données : ${formatNumber(marches.length)} marchés à ce jour.`);
+  }
+  faits.push(...faitsChantiers());
+  return faits;
+}
+
+/** Chantiers d'autres acheteurs à Luynes et entreprises luynoises titulaires de marchés (aucun montant : ce sont des plafonds). */
+function faitsChantiers(): string[] {
+  const faits: string[] = [];
+  const parAcheteur = new Map<string, number>();
+  for (const c of chantiers) parAcheteur.set(c.acheteur, (parAcheteur.get(c.acheteur) ?? 0) + 1);
+  const [premier] = [...parAcheteur.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'fr'));
+  if (premier) {
+    faits.push(`Hors mairie, ${premier[0]} est l'acheteur public le plus souvent cité pour des marchés à Luynes : ${formatNumber(premier[1])} marchés dans la base nationale, sur ${formatNumber(chantiers.length)} au total.`);
+  }
+  const plusActive = [...entreprisesLuynoises].sort((a, b) => b.nb_acheteurs - a.nb_acheteurs)[0];
+  if (entreprisesLuynoises.length > 0 && plusActive) {
+    faits.push(`${formatNumber(entreprisesLuynoises.length)} entreprises de Luynes figurent parmi les titulaires de marchés publics de la base nationale ; l'une d'elles a travaillé pour ${formatNumber(plusActive.nb_acheteurs)} acheteurs publics différents.`);
   }
   return faits;
 }

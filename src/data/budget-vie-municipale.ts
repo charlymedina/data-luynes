@@ -9,6 +9,8 @@ import elusRows from './generated/budget_elus.json';
 import subventionsRows from './generated/budget_subventions.json';
 import comparaisonRows from './generated/budget_comparaison.json';
 import marchesRows from './generated/budget_marches.json';
+import chantiersRows from './generated/budget_chantiers.json';
+import entreprisesRows from './generated/budget_entreprises_luynoises.json';
 import appelsOffresRows from './generated/budget_appels_offres.json';
 import conseilResumeRows from './generated/budget_conseil_resume.json';
 import conseilAgesRows from './generated/budget_conseil_ages.json';
@@ -64,6 +66,39 @@ export interface Marche {
   duree_mois: number | null;
 }
 
+/** Marché d'un AUTRE acheteur que la mairie, pour des travaux ou services à Luynes (DECP consolidées et enrichies). */
+export interface Chantier {
+  acheteur: string;
+  objet: string;
+  /** Année de la première notification (null si la date est absente ou aberrante dans la source). */
+  annee: number | null;
+  date_notification: string | null;
+  /** Nombre de marchés distincts regroupés sous cet intitulé (lots, groupement…). */
+  marches: number;
+  /** Titulaires, une fois chacun ; les personnes physiques ne sont jamais nommées. */
+  titulaires: string[];
+  /** Nombre de titulaires non affichés car ils ressemblent à une personne physique. */
+  titulaires_masques: number;
+  /** Plafonds de contrat (maximum possible), JAMAIS des dépenses : ne pas additionner. */
+  plafond_min: number | null;
+  plafond_max: number | null;
+  plafond_technique: boolean;
+  /** Intitulé citant plusieurs communes : le marché ne concerne Luynes qu'en partie. */
+  plusieurs_communes: boolean;
+}
+
+/** Entreprise domiciliée à Luynes titulaire de marchés publics (personnes morales uniquement, aucun montant). */
+export interface EntrepriseLuynoise {
+  siret: string;
+  entreprise: string;
+  marches: number;
+  notifications: number;
+  nb_acheteurs: number;
+  principaux_acheteurs: string[];
+  premiere_annee: number;
+  derniere_annee: number;
+}
+
 export interface AppelOffres {
   idweb: string;
   date_parution: string;
@@ -111,6 +146,8 @@ export const anneesElus: readonly AnneeElus[] = elusRows as AnneeElus[];
 export const anneesSubventions: readonly AnneeSubventions[] = subventionsRows as AnneeSubventions[];
 export const comparaisons: readonly Comparaison[] = comparaisonRows as Comparaison[];
 export const marches: readonly Marche[] = marchesRows as Marche[];
+export const chantiers: readonly Chantier[] = chantiersRows as Chantier[];
+export const entreprisesLuynoises: readonly EntrepriseLuynoise[] = entreprisesRows as EntrepriseLuynoise[];
 export const appelsOffres: readonly AppelOffres[] = appelsOffresRows as AppelOffres[];
 export const conseil: ConseilResume = firstRow(conseilResumeRows as ConseilResume[], 'budget_conseil_resume');
 export const tranchesAge: readonly TrancheAge[] = conseilAgesRows as TrancheAge[];

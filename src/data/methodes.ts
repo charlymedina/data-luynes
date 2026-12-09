@@ -17,7 +17,7 @@ import { dernierDe, participations, resumeElections } from './elections';
 import { periodeDelinquance } from './delinquance';
 import { restrictionsEau, restrictionsRecentes, reseauEau, resumeEau, resumePompage } from './eau';
 import { resumeConstruction } from './construction';
-import { appelsOffres, comparaison, conseil, premiereNotification, premierePublication } from './budget-vie-municipale';
+import { appelsOffres, chantiers, comparaison, conseil, entreprisesLuynoises, premiereNotification, premierePublication } from './budget-vie-municipale';
 import { periodesEquipements, resumeSport } from './sport';
 import { resumeRues } from './rues';
 import { resumeBiodiversite, resumeNature } from './nature';
@@ -673,6 +673,18 @@ const METHODES = {
     calcul: `nombre de marchés publiés (version à jour de chaque marché). Le montant affiché est le plafond du contrat : jamais une dépense, jamais additionné. Certains plafonds sont des valeurs techniques d'accord-cadre (nombre composé uniquement de 9, ou un million divisé par 1,1), sans lien avec la dépense réelle. La base ne contient que les marchés dont la commune a publié les données, à partir ${deMois(new Date(premierePublication))} : les marchés plus anciens n'y figurent pas`,
     millesime: `marchés notifiés depuis ${formatMonthYear(new Date(premiereNotification))}`,
   },
+  chantiers_luynes: {
+    titre: 'Chantiers et contrats publics à Luynes',
+    source: 'données essentielles de la commande publique consolidées et enrichies (DECP, Koumoul / catalogue ADEME, Licence Ouverte 2.0), marchés dont l\'acheteur n\'est pas la mairie',
+    calcul: `marchés dont l'intitulé cite explicitement « Luynes » (y compris « Fondettes/Luynes », « Luynes - Saint-Étienne-de-Chigny ») et dont l'acheteur, le lieu d'exécution ou l'intitulé se situe en Indre-et-Loire (il existe une autre commune de Luynes, près d'Aix-en-Provence). Sont écartés : les marchés de la mairie (affichés plus haut), ceux où Luynes n'est que la commune du titulaire, les noms de rues (« allée de Luynes ») et le « salon de Luynes » de Versailles. Le code postal 37230 n'est pas utilisé seul (partagé avec Fondettes). Un marché apparaît sur plusieurs lignes (un titulaire de groupement, une modification, un lot) : on garde la dernière version et on regroupe par acheteur, intitulé et année, titulaires listés ensemble. Les montants sont des plafonds de contrat, jamais des dépenses, jamais additionnés ; un marché « sur plusieurs communes » ne concerne Luynes qu'en partie. Les titulaires qui ressemblent à une personne physique ne sont pas nommés. La base ne contient que les marchés déclarés par les acheteurs : elle est incomplète`,
+    millesime: `${formatNumber(chantiers.length)} marchés notifiés de ${Math.min(...chantiers.flatMap((c) => (c.annee === null ? [] : [c.annee])))} à ${Math.max(...chantiers.flatMap((c) => (c.annee === null ? [] : [c.annee])))}, ${extraction}`,
+  },
+  entreprises_luynoises: {
+    titre: 'Entreprises luynoises titulaires de marchés publics',
+    source: 'données essentielles de la commande publique consolidées et enrichies (DECP, Koumoul / catalogue ADEME, Licence Ouverte 2.0)',
+    calcul: `titulaires dont la commune (code INSEE) est Luynes (37139), tous acheteurs publics de France. « Marchés » : marchés distincts remportés (un accord-cadre répété ou un même intitulé notifié plusieurs fois le même jour compte pour un seul) ; « notifications » : nombre de versions publiées (attribution, avenants, bons de commande). Seules les entreprises (personnes morales) figurent : un titulaire dont le nom ressemble à une personne physique (nom-prénom, entrepreneur individuel) est exclu, par précaution pour la vie privée, ce qui peut écarter à tort une entreprise portant un nom de personne. Aucun montant : ce seraient des plafonds de contrat, qui ne s'additionnent pas. Liste limitée aux marchés publiés dans la base nationale`,
+    millesime: `${formatNumber(entreprisesLuynoises.length)} entreprises, ${extraction}`,
+  },
   appels_offres: {
     titre: "Appels d'offres publiés",
     source: 'DILA, bulletin officiel des annonces de marchés publics (BOAMP)',
@@ -976,7 +988,7 @@ const PAR_PAGE: Record<string, readonly CleMethode[]> = {
   territoire: ['superficie', 'densite'],
   'patrimoine-risques': ['monuments', 'objets_proteges', 'objets_siecles', 'objets_liste', 'bati_batiments', 'bati_anciens', 'bati_hauteur', 'bati_periodes', 'cavites', 'catnat', 'mouvements'],
   immobilier: ['prix_m2_maison', 'prix_maison', 'ventes', 'loyer_maison'],
-  budget: ['depenses', 'budget_flux', 'budget_series', 'dette', 'equipement', 'taxe_fonciere', 'subventions_associations', 'elus_indemnites', 'marches_plafonds', 'appels_offres', 'conseil_parite', 'conseil_ages', 'conseil_professions'],
+  budget: ['depenses', 'budget_flux', 'budget_series', 'dette', 'equipement', 'taxe_fonciere', 'subventions_associations', 'elus_indemnites', 'marches_plafonds', 'chantiers_luynes', 'entreprises_luynoises', 'appels_offres', 'conseil_parite', 'conseil_ages', 'conseil_professions'],
   'revenus-emploi': ['niveau_vie', 'pauvrete', 'ircom_foyers', 'ircom_rfr', 'ircom_sources', 'chomage', 'salaire', 'caf_foyers', 'caf_prestations', 'caf_evolution'],
   accidents: ['accidents', 'accidents_taux', 'accidents_annees_sans'],
   equipements: ['equipements', 'medecins', 'apl_medecins', 'apl_autres', 'eleves', 'etablissements', 'brevet', 'mediatheque_prets', 'mediatheque_collections', 'cantines_bio', 'cantines_liste'],
