@@ -2,7 +2,7 @@
  * Sources du thème « Écoles, santé & services » (toutes sans clé) :
  *  - INSEE, base permanente des équipements (BPE) via l'API Melodi : nombre de commerces, services,
  *    professionnels de santé… par commune ; libellés des codes dans data/reference/bpe_libelles.csv ;
- *  - Éducation nationale (data.education.gouv.fr) : annuaire des écoles et effectifs d'élèves par école.
+ *  - Éducation nationale (data.education.gouv.fr) : annuaire des écoles, effectifs d'élèves par école, résultats au brevet.
  * Attention : dans les effectifs, la colonne « code_commune_insee » contient en fait le code postal (37230,
  * partagé avec Fondettes) : on filtre donc sur le nom de la commune et le département.
  */
@@ -87,6 +87,23 @@ export const SOURCES_EQUIPEMENTS: readonly Source[] = [
     url:
       `${EDUCATION}/fr-en-college-effectifs-niveau-sexe-lv/exports/json?where=${where('code_commune="37139"')}` +
       '&select=rentree_scolaire,numero_college,patronyme,nombre_eleves_total,nombre_total_de_6emes,nombre_total_de_5emes,nombre_total_de_4emes,nombre_total_de_3emes',
+  },
+  {
+    // Brevet jusqu'en 2021 : admis et présents de chaque collège du département (pour comparer). Dans ce jeu, « commune »
+    // contient le code INSEE et le département s'écrit sur 3 chiffres (« 037 »).
+    id: 'brevet_etablissements_37',
+    description: "Résultats au diplôme national du brevet des collèges d'Indre-et-Loire, sessions 2006 à 2021 (Éducation nationale)",
+    url:
+      `${EDUCATION}/fr-en-dnb-par-etablissement/exports/json?where=${where('code_departement="037"')}` +
+      '&select=session,numero_d_etablissement,commune,presents,admis',
+  },
+  {
+    // Brevet depuis 2022 : taux de réussite (série générale) et « valeur ajoutée » de chaque collège du département.
+    id: 'brevet_valeur_ajoutee_37',
+    description: "Indicateurs de résultats des collèges d'Indre-et-Loire (réussite au brevet, valeur ajoutée), depuis la session 2022 (Éducation nationale)",
+    url:
+      `${EDUCATION}/fr-en-indicateurs-valeur-ajoutee-colleges/exports/json?where=${where('code_departement="37"')}` +
+      '&select=session,uai,nb_candidats_g,taux_de_reussite_g,va_du_taux_de_reussite_g,nb_mentions_global_g',
   },
   {
     id: 'effectifs_ecoles_37',

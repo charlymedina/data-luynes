@@ -13,7 +13,7 @@ SELECT
   END AS type,
   CASE z.type_ordre
     WHEN 1 THEN 'lit mineur et lit endigué du fleuve ; inconstructible'
-    WHEN 2 THEN 'zone de dissipation de l''énergie, protégée par les digues ; inconstructible sauf exception'
+    WHEN 2 THEN 'bande juste derrière les digues (zone de dissipation de l''énergie), où l''eau arriverait avec force si une digue cédait ; inconstructible sauf exception'
     WHEN 3 THEN 'zone non urbanisée où l''eau peut s''étaler ; inconstructible sauf exception'
     ELSE 'zone déjà urbanisée (dont centre urbain) ; constructible sous conditions'
   END AS regle,

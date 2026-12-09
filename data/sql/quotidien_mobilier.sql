@@ -1,6 +1,8 @@
 -- Mobilier et services urbains de Luynes (portail open data de Tours Métropole) :
 --  - bancs publics (inventaire inégal selon les communes de la métropole : pas de comparaison),
---  - points d'apport volontaire du verre : comparés aux 23 communes de la métropole qui en ont (habitants par point),
+--  - points d'apport volontaire du verre : comparés aux autres communes de la métropole (habitants par point) ;
+--    le jeu de la métropole contient aussi un point situé à La Ville-aux-Dames, commune voisine qui n'en fait pas partie :
+--    on ne garde que les communes de la même intercommunalité que Luynes (API Géo),
 --  - point d'apport volontaire du textile.
 -- Rang 1 = le moins d'habitants par point de verre (le mieux fourni).
 -- Résultat : src/data/generated/quotidien_mobilier.json (une ligne)
@@ -8,6 +10,7 @@ WITH par_commune AS (
   SELECT v.code, count(*) AS points, any_value(c.population) AS population
   FROM quotidien_verre v
   JOIN communes_37 c ON c.code = v.code
+  WHERE c.code_epci = (SELECT code_epci FROM communes_37 WHERE est_luynes)
   GROUP BY v.code
 ),
 classement AS (

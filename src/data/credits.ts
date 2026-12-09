@@ -104,9 +104,9 @@ const INSEE_BPE: FooterSource = {
 };
 
 const EDUCATION_NATIONALE: FooterSource = {
-  nom: 'Éducation nationale — annuaire de l’éducation, effectifs d’élèves par école',
+  nom: 'Éducation nationale — annuaire de l’éducation, effectifs d’élèves par école, résultats au brevet',
   url: 'https://data.education.gouv.fr',
-  detail: 'écoles et collèges, élèves et classes à chaque rentrée — Licence Ouverte 2.0',
+  detail: 'écoles et collèges, élèves et classes à chaque rentrée, réussite au brevet par collège — Licence Ouverte 2.0',
 };
 
 const AGENCE_ORE: FooterSource = {

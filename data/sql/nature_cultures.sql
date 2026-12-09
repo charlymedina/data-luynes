@@ -27,4 +27,4 @@ SELECT
 FROM par_groupe g
 LEFT JOIN libelles l USING (code_groupe), totaux t, nature_commune c
 WHERE coalesce(g.ha_recent, 0) > 0 OR coalesce(g.ha_ancien, 0) > 0
-ORDER BY surface_ha DESC;
+ORDER BY surface_ha DESC, surface_ancienne_ha DESC, famille;  -- ordre stable en cas d'égalité

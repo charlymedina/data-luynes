@@ -1,6 +1,6 @@
 -- Vues partagées sur les 272 communes d'Indre-et-Loire (fichier « _ » : exécuté en premier, ne produit pas de JSON).
 
--- 1) Fiche de chaque commune (API Géo) : population légale, superficie, densité.
+-- 1) Fiche de chaque commune (API Géo) : population légale, superficie, densité, intercommunalité (code SIREN de l’EPCI).
 CREATE OR REPLACE VIEW communes_37 AS
 SELECT
   code,
@@ -8,7 +8,8 @@ SELECT
   population,
   surface / 100              AS surface_km2,      -- l'API donne la surface en hectares
   population / (surface / 100) AS densite_hab_km2,
-  code = '37139'             AS est_luynes
+  code = '37139'             AS est_luynes,
+  codeEpci                   AS code_epci        -- 243700754 = Tours Métropole Val de Loire
 FROM read_json('data/raw/communes_37.json')
 WHERE population IS NOT NULL;
 

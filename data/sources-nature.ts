@@ -100,8 +100,11 @@ function gbif(facettes: readonly string[], limite: number, filtres = ''): () => 
 
 /** Espèces classées vulnérables, en danger ou en danger critique sur la liste rouge mondiale de l'UICN. */
 const FILTRE_MENACEES = '&iucnRedListCategory=VU&iucnRedListCategory=EN&iucnRedListCategory=CR';
-/** Plafond de la liste des espèces (facette GBIF) : très au-dessus du nombre d'espèces observées à Luynes. */
-const MAX_ESPECES = 20000;
+/**
+ * Taille d'une page de la liste des espèces (facette GBIF) : GBIF plafonne facetLimit à 1 000 ; la suite est demandée
+ * page après page (pagination « gbif-facettes »). Avant décembre 2026, un plafond plus haut était accepté.
+ */
+const PAGE_ESPECES = 1000;
 
 export const SOURCES_NATURE: readonly Source[] = [
   // — Espaces protégés ou inventoriés —
@@ -139,7 +142,12 @@ export const SOURCES_NATURE: readonly Source[] = [
     description: 'Observations GBIF à Luynes : règnes, classes, nature des observations, statut UICN',
     url: gbif(['kingdomKey', 'classKey', 'basisOfRecord', 'iucnRedListCategory'], 60),
   },
-  { id: 'nature_gbif_especes', description: 'Espèces observées à Luynes (GBIF), avec nombre d’observations', url: gbif(['speciesKey'], MAX_ESPECES) },
+  {
+    id: 'nature_gbif_especes',
+    description: 'Espèces observées à Luynes (GBIF), avec nombre d’observations',
+    url: gbif(['speciesKey'], PAGE_ESPECES),
+    pagination: 'gbif-facettes',
+  },
   { id: 'nature_gbif_top', description: 'Espèces les plus observées à Luynes (GBIF)', url: gbif(['scientificName'], 25, '&taxonRank=SPECIES') },
   {
     id: 'nature_gbif_menacees',

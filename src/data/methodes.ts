@@ -10,7 +10,7 @@ import { loyerMaison, resumeImmobilier } from './immobilier';
 import { anneesBudget, resumeBudget } from './budget';
 import { anneesCaf, creations, resumeCaf, resumeRevenus } from './revenus';
 import { resumeAccidents } from './accidents';
-import { cantinesEcoles, ipsEtablissements, mediatheque, resumeEquipements } from './equipements';
+import { cantinesEcoles, ipsEtablissements, mediatheque, resumeEquipements, sessionsBrevet } from './equipements';
 import { anneesEnergie, resumeEnergie } from './energie';
 import { dernierDe, participations, resumeElections } from './elections';
 import { periodeDelinquance } from './delinquance';
@@ -515,7 +515,7 @@ const METHODES = {
   eau_conformite: {
     titre: 'Conformité bactériologique',
     source: HUBEAU,
-    calcul: "part des prélèvements d'eau du robinet conformes aux limites sanitaires pour les bactéries, parmi ceux dont la bactériologie a été évaluée (${resumeEau.evalues_bact} sur ${resumeEau.prelevements} prélèvements ; les autres n'ont pas de conclusion bactériologique) ; comparaison : analyses E. coli de tout le département",
+    calcul: `part des prélèvements d'eau du robinet conformes aux limites sanitaires pour les bactéries, parmi ceux dont la bactériologie a été évaluée (${resumeEau.evalues_bact} sur ${resumeEau.prelevements} prélèvements ; les autres n'ont pas de conclusion bactériologique) ; comparaison : analyses E. coli de tout le département`,
     millesime: `${resumeEau.annee_debut}-${resumeEau.annee_fin} (comparaison ${resumeEau.fenetre_debut}-${resumeEau.fenetre_fin})`,
   },
   eau_physico: {
@@ -578,10 +578,16 @@ const METHODES = {
     calcul: "une tuile par notice : intitulé, siècle de création, lieu de conservation (édifice) et année de protection (première date citée) ; « classé » = protection la plus forte, « inscrit » = protection moindre",
     millesime: `base consultée en ${formatMonthYear(generatedAt)}`,
   },
+  brevet: {
+    titre: 'Réussite au brevet',
+    source: "Éducation nationale : résultats du diplôme national du brevet par établissement (jusqu'en 2021), puis indicateurs de valeur ajoutée des collèges (depuis 2022)",
+    calcul: "candidats admis divisés par les candidats présents, pour le collège public de Luynes (identifiant de l'annuaire) ; depuis 2022, série générale seulement et taux publié arrondi à l'unité, avec la « valeur ajoutée » : écart entre le taux du collège et le taux attendu compte tenu du profil de ses élèves. Indre-et-Loire : admis sur présents de tous les collèges du département (depuis 2022 : moyenne des taux pondérée par les candidats, approchée car les taux sont arrondis). Le collège accueille aussi des élèves des communes voisines",
+    millesime: `sessions ${sessionsBrevet[0]?.session ?? ''}-${sessionsBrevet.at(-1)?.session ?? ''}`,
+  },
   mediatheque_prets: {
     titre: 'Prêts de la médiathèque',
     source: SLL,
-    calcul: "prêts de documents de l'année (livres, CD, DVD…) déclarés par la médiathèque municipale ; « par habitant » = prêts divisés par la population légale de Luynes (API Géo) ; emprunteurs en % = emprunteurs actifs divisés par la même population",
+    calcul: "prêts de documents de l'année (livres, CD, DVD…) déclarés par la médiathèque municipale ; « par habitant » = prêts divisés par la population municipale de Luynes (API Géo) ; emprunteurs en % = emprunteurs actifs divisés par la même population",
     millesime: `enquête ${mediatheque?.annee ?? 'la plus récente'} (année lue dans la description du jeu)`,
   },
   mediatheque_collections: {
@@ -647,7 +653,7 @@ const METHODES = {
   sport_licences: {
     titre: 'Licences sportives',
     source: INJEP,
-    calcul: `licences délivrées aux habitants de Luynes (une personne licenciée dans deux fédérations compte deux fois), divisées par la population légale (${formatNumber(resumeSport.population)} habitants) ; comparaison : toutes les communes d'Indre-et-Loire ; classement : 1ʳᵉ = le plus de licences par habitant, communes sans licence comprises`,
+    calcul: `licences délivrées aux habitants de Luynes (une personne licenciée dans deux fédérations compte deux fois), divisées par la population municipale (${formatNumber(resumeSport.population)} habitants) ; comparaison : toutes les communes d'Indre-et-Loire ; classement : 1ʳᵉ = le plus de licences par habitant, communes sans licence comprises`,
     millesime: String(resumeSport.annee_fin),
   },
   sport_federations: {
@@ -821,7 +827,7 @@ const METHODES = {
   quotidien_dae: {
     titre: 'Défibrillateurs',
     source: GEODAE,
-    calcul: `défibrillateurs fixes en fonctionnement situés à Luynes (doublons signalés par la base et appareils mobiles écartés), pour 1 000 habitants (population légale) ; les communes sans défibrillateur comptent pour 0 dans le classement parmi les ${formatNumber(resumeDae.nb_communes)} communes. La base dépend des déclarations des exploitants : un appareil non déclaré n'y figure pas, et inversement un appareil retiré peut y rester`,
+    calcul: `défibrillateurs fixes en fonctionnement situés à Luynes (doublons signalés par la base et appareils mobiles écartés), pour 1 000 habitants (population municipale) ; les communes sans défibrillateur comptent pour 0 dans le classement parmi les ${formatNumber(resumeDae.nb_communes)} communes. La base dépend des déclarations des exploitants : un appareil non déclaré n'y figure pas, et inversement un appareil retiré peut y rester`,
     millesime: `base consultée en ${formatMonthYear(generatedAt)}`,
   },
   quotidien_dae_acces: {
@@ -833,13 +839,13 @@ const METHODES = {
   quotidien_covoiturage: {
     titre: 'Covoiturage',
     source: RPC,
-    calcul: `trajets effectués en covoiturage par l'intermédiaire de plateformes numériques (couples conducteur/passager enregistrés au registre) dont Luynes est la commune de départ ; ne comprend pas le covoiturage organisé entre connaissances. Les volumes varient beaucoup d'une année à l'autre selon les opérateurs et les incitations : à lire comme un ordre de grandeur. Pour 1 000 habitants : population légale actuelle (${formatNumber(derniereAnneeCovoiturage.trajets_37)} trajets dans le département en ${derniereAnneeCovoiturage.annee})`,
+    calcul: `trajets effectués en covoiturage par l'intermédiaire de plateformes numériques (couples conducteur/passager enregistrés au registre) dont Luynes est la commune de départ ; ne comprend pas le covoiturage organisé entre connaissances. Les volumes varient beaucoup d'une année à l'autre selon les opérateurs et les incitations : à lire comme un ordre de grandeur. Pour 1 000 habitants : population municipale actuelle (${formatNumber(derniereAnneeCovoiturage.trajets_37)} trajets dans le département en ${derniereAnneeCovoiturage.annee})`,
     millesime: `${derniereAnneeCovoiturage.annee} (série depuis 2022)`,
   },
   quotidien_verre: {
     titre: 'Points d\'apport volontaire du verre',
     source: TOURS_OPEN_DATA,
-    calcul: `conteneurs à verre recensés à Luynes ; habitants par point = population légale ÷ nombre de points, comparé à l'ensemble des ${formatNumber(resumeMobilier.verre_nb_communes)} communes de la métropole recensées (${formatNumber(resumeMobilier.verre_points_metropole)} points). Un point peut compter plusieurs conteneurs ; le dernier ramassage ou la taille des conteneurs ne sont pas connus`,
+    calcul: `conteneurs à verre recensés à Luynes ; habitants par point = population municipale ÷ nombre de points, comparé à l'ensemble des ${formatNumber(resumeMobilier.verre_nb_communes)} communes de la métropole recensées (${formatNumber(resumeMobilier.verre_points_metropole)} points). Un point peut compter plusieurs conteneurs ; le dernier ramassage ou la taille des conteneurs ne sont pas connus`,
     millesime: `inventaire consulté en ${formatMonthYear(generatedAt)}`,
   },
   quotidien_mobilier: {
@@ -851,7 +857,7 @@ const METHODES = {
   caf_foyers: {
     titre: 'Foyers allocataires de la CAF',
     source: CAF,
-    calcul: `foyers qui touchent au moins une prestation légale de la CAF en décembre (hors allocation de rentrée scolaire), rapportés aux ménages du recensement ${resumeCaf.annee_recensement} (résidences principales, INSEE) ; la CAF arrondit les nombres de foyers à 5 de la commune, et les deux chiffres ne datent pas de la même année : la part est approximative. Classement des ${formatNumber(resumeCaf.nb_communes)} communes d'Indre-et-Loire selon cette part (1 = la plus élevée)`,
+    calcul: `foyers qui touchent au moins une prestation légale de la CAF en décembre (hors allocation de rentrée scolaire), rapportés aux ménages du recensement ${resumeCaf.annee_recensement} (résidences principales, INSEE) ; la CAF arrondit les nombres de foyers à 5 de la commune, et les deux chiffres ne datent pas de la même année : la part est approximative. Classement des ${formatNumber(resumeCaf.nb_communes)} communes d'Indre-et-Loire selon cette part (1 = la plus élevée). Seule la CAF est comptée : les familles du régime agricole (MSA), plus nombreuses dans les communes rurales, n'y figurent pas`,
     millesime: `décembre ${resumeCaf.annee} (ménages : recensement ${resumeCaf.annee_recensement})`,
   },
   caf_prestations: {
@@ -914,7 +920,7 @@ const PAR_PAGE: Record<string, readonly CleMethode[]> = {
   budget: ['depenses', 'budget_flux', 'budget_series', 'dette', 'equipement', 'taxe_fonciere', 'subventions_associations', 'elus_indemnites', 'marches_plafonds', 'appels_offres', 'conseil_parite', 'conseil_ages', 'conseil_professions'],
   'revenus-emploi': ['niveau_vie', 'pauvrete', 'chomage', 'salaire', 'caf_foyers', 'caf_prestations', 'caf_evolution'],
   accidents: ['accidents', 'accidents_taux', 'accidents_annees_sans'],
-  equipements: ['equipements', 'medecins', 'eleves', 'etablissements', 'mediatheque_prets', 'mediatheque_collections', 'cantines_bio', 'cantines_liste'],
+  equipements: ['equipements', 'medecins', 'eleves', 'etablissements', 'brevet', 'mediatheque_prets', 'mediatheque_collections', 'cantines_bio', 'cantines_liste'],
   'energie-mobilite': ['voitures_electriques', 'solaire', 'electricite', 'bornes'],
   elections: ['inscrits', 'participation_pres', 'participation_muni', 'au_dessus_france'],
   delinquance: ['delinquance_bilan', 'delinquance_cambriolages', 'delinquance_degradations'],

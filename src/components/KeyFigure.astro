@@ -7,7 +7,7 @@
  * Lien « étiré » : le <a> recouvre toute la carte, mais le bouton ⓘ reste au-dessus et cliquable
  * (un bouton ne peut pas être placé à l'intérieur d'un lien en HTML valide).
  */
-import { formatNumber } from '../lib/format';
+import { formatNumber, formatOneDecimal } from '../lib/format';
 import Icon, { type IconName } from './Icon.astro';
 import InfoTip from './InfoTip.astro';
 import type { Methode } from '../data/methodes';
@@ -75,7 +75,7 @@ const soft = tone === 'loire' ? 'opacity-85' : 'text-ink-2';
     </div>
     <p class="mt-3 flex items-baseline gap-2 font-display leading-none">
       <span class="figure-value text-5xl font-extrabold tracking-tight sm:text-6xl" data-count={value} data-decimals={decimals}>
-        {formatNumber(value, decimals)}
+        {decimals === 1 ? formatOneDecimal(value) : formatNumber(value, 0)}
       </span>
       {unit && <span class:list={['text-lg font-semibold opacity-80', unit.startsWith('ᵉ') && '-ml-2']}>{unit}</span>}
     </p>

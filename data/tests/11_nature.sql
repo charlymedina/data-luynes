@@ -46,6 +46,11 @@ UNION ALL
 SELECT 'nature : espèces implausibles (' || especes || ' espèces pour ' || observations || ' observations)'
 FROM nature_biodiversite_resume WHERE especes > observations OR especes NOT BETWEEN 50 AND 19000
 
+-- GBIF renvoie au plus 1 000 valeurs par appel : un compte rond (1 000, 2 000…) trahit une liste tronquée (décembre 2026).
+UNION ALL
+SELECT 'nature : ' || especes || ' espèces, compte rond : liste GBIF probablement tronquée (pagination facetOffset ?)'
+FROM nature_biodiversite_resume WHERE especes % 1000 = 0
+
 UNION ALL
 SELECT 'nature : les groupes ne couvrent que ' || (SELECT sum(observations) FROM nature_biodiversite_groupes) || ' observations sur ' || observations
 FROM nature_biodiversite_resume WHERE (SELECT sum(observations) FROM nature_biodiversite_groupes) < 0.9 * observations

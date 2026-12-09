@@ -8,6 +8,7 @@ import MiniRank from '../components/charts/MiniRank.astro';
 import MiniColumns from '../components/charts/MiniColumns.astro';
 import RankGauge from '../components/charts/RankGauge.astro';
 import ColumnChart, { type Column } from '../components/charts/ColumnChart.astro';
+import LineChart from '../components/charts/LineChart.astro';
 import InfoTip from '../components/InfoTip.astro';
 import {
   cantines,
@@ -18,6 +19,7 @@ import {
   etablissementsScolaires,
   ipsEtablissements,
   mediatheque,
+  sessionsBrevet,
   nombreDe,
   OBJECTIF_BIO,
   OBJECTIF_DURABLE,
@@ -105,6 +107,15 @@ const colonnesCollege: Column[] = effectifsCollege.map((e, i) => ({
   display: formatNumber(e.eleves),
   highlight: i === effectifsCollege.length - 1,
 }));
+/** Brevet : courbe Luynes / Indre-et-Loire, graduations tous les 5 ans (plus la première et la dernière session). */
+const brevet = sessionsBrevet.at(-1);
+const xsBrevet = sessionsBrevet.map((s) => s.session);
+const ticksBrevet = xsBrevet.filter((x, i) => i === 0 || i === xsBrevet.length - 1 || (x % 5 === 0 && x - (xsBrevet[0] ?? 0) > 2 && (xsBrevet.at(-1) ?? 0) - x > 2));
+const seriesBrevet = [
+  { name: 'Luynes (collège)', color: 'var(--chart-1)', values: sessionsBrevet.map((s) => s.taux) },
+  { name: 'Indre-et-Loire', color: 'var(--chart-3)', values: sessionsBrevet.map((s) => s.taux_37) },
+];
+const signe = (v: number): string => (v > 0 ? `+${formatNumber(v)}` : v < 0 ? `−${formatNumber(-v)}` : '0');
 const niveauxCollege = college
   ? [
       { libelle: '6ᵉ', eleves: college.sixiemes },
@@ -283,6 +294,44 @@ const niveauxCollege = college
             </ul>
           </div>
         </div>
+        {
+          brevet && (
+            <div class="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+              <div class={carte}>
+                <h3 class="font-display text-xl font-bold">Réussite au brevet</h3>
+                <p class="mt-2 text-sm text-ink-2">
+                  Candidats admis sur 100 présents, à chaque session. Depuis {sessionsBrevet.find((s) => s.valeur_ajoutee !== null)?.session}, la source
+                  change : le taux est celui de la série générale (la seule du collège), publié arrondi à l'unité.
+                </p>
+                <div class="mt-4">
+                  <LineChart info={methode('brevet')}
+                    xs={xsBrevet}
+                    series={seriesBrevet}
+                    xTicks={ticksBrevet}
+                    unit="%"
+                    heightClass="h-44 sm:h-52"
+                    ariaLabel={`Réussite au brevet au collège de Luynes et en Indre-et-Loire, de ${xsBrevet[0]} à ${brevet.session}`}
+                    tableCaption="Réussite au brevet (admis sur 100 présents), collège de Luynes et Indre-et-Loire"
+                  />
+                </div>
+              </div>
+              <div class={carte}>
+                <h3 class="flex items-center gap-2 font-display text-xl font-bold"><Icon name="livre" class="h-6 w-6 text-loire" /> Session {brevet.session}</h3>
+                <p class="mt-4 font-display text-4xl font-extrabold">{formatNumber(brevet.taux, 1)} %</p>
+                <p class="text-sm text-ink-2">de réussite, pour {formatNumber(brevet.candidats)} candidats{brevet.mentions !== null && <>, dont {formatNumber(brevet.mentions)} avec mention</>}.</p>
+                <div class="mt-4"><MiniCompare items={versus(brevet.taux, brevet.taux_37, (v) => `${unDecimal(v)} %`)} /></div>
+                {
+                  brevet.valeur_ajoutee !== null && (
+                    <p class="mt-4 text-sm text-ink-2">
+                      Valeur ajoutée : <strong class="text-ink">{signe(brevet.valeur_ajoutee)} point{Math.abs(brevet.valeur_ajoutee) > 1 ? 's' : ''}</strong>, l'écart
+                      entre le taux du collège et celui attendu compte tenu du profil de ses élèves (calcul de l'Éducation nationale).
+                    </p>
+                  )
+                }
+              </div>
+            </div>
+          )
+        }
       </section>
     )
   }
