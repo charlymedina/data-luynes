@@ -54,11 +54,16 @@ const colonnesPompage: Column[] = anneesPompage
 /** Restrictions de sécheresse : colonnes par année et calendrier (un carré par jour, du 1er avril au 31 octobre). */
 const colonnesRestrictions: Column[] = restrictionsEau.map((a) => ({
   label: `’${String(a.annee).slice(2)}`,
-  fullLabel: a.en_cours ? `${a.annee} (en cours)` : String(a.annee),
+  fullLabel: a.en_cours ? `${a.annee} (en cours)` : a.fiable ? String(a.annee) : `${a.annee} (au moins, voir la note)`,
   value: a.jours,
-  display: formatNumber(a.jours),
+  display: a.fiable ? formatNumber(a.jours) : `≥ ${formatNumber(a.jours)}`,
   highlight: a.en_cours,
 }));
+/** Années dont une partie des jours est jugée non fiable (arrêté mal daté dans la source) : minimum seulement. */
+const anneesPartielles = restrictionsEau.filter((a) => !a.fiable);
+const periodeDouteuse = anneesPartielles.length > 0
+  ? `du ${formatDate(anneesPartielles[0]?.douteux_debut ?? '')} au ${formatDate(anneesPartielles.at(-1)?.douteux_fin ?? '')}`
+  : '';
 const dernierJour = restrictionsRecentes?.derniere_date ?? '';
 /** Début de chaque mois dans le calendrier (position du 1er jour du mois, en nombre de jours depuis le 1er avril). */
 const MOIS_CALENDRIER = ['avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.'].map((nom, i) => ({
@@ -68,11 +73,15 @@ const MOIS_CALENDRIER = ['avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.
 const JOURS_CALENDRIER = 214;
 /** Teinte du niveau (échelle d'une seule couleur : plus c'est foncé, plus la restriction est stricte). */
 const teinte = (niveau: number): string =>
-  niveau === 0 ? 'var(--color-line)' : `color-mix(in oklab, var(--chart-2) ${[0, 30, 55, 80, 100][niveau] ?? 100}%, var(--color-surface))`;
+  niveau === 0
+    ? 'var(--color-line)'
+    : niveau === 9
+      ? 'repeating-linear-gradient(135deg, var(--color-line) 0 2px, var(--color-surface) 2px 4px)'
+      : `color-mix(in oklab, var(--chart-2) ${[0, 30, 55, 80, 100][niveau] ?? 100}%, var(--color-surface))`;
 const resumeJours = (a: (typeof restrictionsEau)[number]): string =>
-  a.jours === 0
+  a.jours === 0 && a.fiable
     ? 'aucune restriction'
-    : NIVEAUX_RESTRICTION.filter((n) => a[n.cle] > 0).map((n) => `${formatNumber(a[n.cle])} j. ${n.libelle.toLowerCase()}`).join(', ');
+    : (a.fiable ? '' : 'au moins ') + NIVEAUX_RESTRICTION.filter((n) => a[n.cle] > 0).map((n) => `${formatNumber(a[n.cle])} j. ${n.libelle.toLowerCase()}`).join(', ') + (a.fiable ? '' : ' (jours non fiables exclus)');
 const anneesNonConformes = anneesEau.filter((a) => a.non_conformes_bact + a.non_conformes_pc > 0).map((a) => a.annee);
 // Jauge des nitrates : position de la moyenne de Luynes et du département sur l'échelle 0 → limite de 50 mg/L
 const pctLimite = (v: number): number => Math.min(100, (100 * v) / LIMITE_NITRATES);
@@ -174,6 +183,13 @@ const pctLimite = (v: number): number => Math.min(100, (100 * v) / LIMITE_NITRAT
             Série depuis {restrictionsEau[0]?.annee}, première année où une restriction est recensée dans le département. Avant 2022, la source est moins détaillée
             (certains niveaux ne sont pas distingués) : les anciennes années se comparent avec prudence.
           </p>
+          {anneesPartielles.length > 0 && (
+            <p class="mt-2 text-xs text-ink-2">
+              <strong>Années partielles ({anneesPartielles.map((a) => a.annee).join(' et ')}) :</strong> la source contient un arrêté dont la date de début est erronée
+              (il est appliqué un an trop tôt), ce qui fausse les niveaux {periodeDouteuse}. Ces jours ne sont pas comptés : les chiffres de ces années
+              sont des <em>minimums</em> (« ≥ »).
+            </p>
+          )}
         </div>
         <div class:list={['mt-6', carte]}>
           <h3 class="flex items-center gap-2 font-display text-xl font-bold">Calendrier des étés <InfoTip methode={methode('eau_restrictions_calendrier')} label="Calendrier des restrictions" /></h3>
@@ -181,6 +197,7 @@ const pctLimite = (v: number): number => Math.min(100, (100 * v) / LIMITE_NITRAT
           <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs" aria-label="Légende du calendrier">
             <li class="flex items-center gap-2"><span class="h-3 w-3 rounded-sm" style={`background: ${teinte(0)}`}></span>Aucune restriction</li>
             {NIVEAUX_RESTRICTION.map((n) => <li class="flex items-center gap-2"><span class="h-3 w-3 rounded-sm" style={`background: ${teinte(n.niveau)}`}></span>{n.libelle}</li>)}
+            {anneesPartielles.length > 0 && <li class="flex items-center gap-2"><span class="h-3 w-3 rounded-sm" style={`background: ${teinte(9)}`}></span>Données non fiables</li>}
           </ul>
           <div class="mt-4 space-y-2">
             <div class="flex items-end gap-2">

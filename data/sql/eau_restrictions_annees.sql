@@ -3,6 +3,8 @@
 -- (1 vigilance, 2 alerte, 3 alerte renforcée, 4 crise). Une année sans restriction = 0 jour.
 -- L'année en cours n'est pas terminée : « en_cours » = vrai, « derniere_date » = dernier jour publié.
 -- Rang 1 = la commune qui a eu le plus de jours sous restriction (communes sans restriction : ex æquo).
+-- Jours non fiables (voir _eau_restrictions.sql) : exclus des comptes ; une année qui en contient (fiable = faux)
+-- n'a donc qu'un MINIMUM de jours (« au moins »), à ne pas présenter comme un total.
 -- Résultat : src/data/generated/eau_restrictions_annees.json (une ligne par année)
 WITH communes AS (
   SELECT a.annee, c.code
@@ -34,10 +36,18 @@ luynes AS (
     min(date) AS premier_jour,
     max(date) AS dernier_jour
   FROM restrictions_eau WHERE code = '37139' GROUP BY annee
+),
+douteux AS (
+  SELECT year(date)::INTEGER AS annee, count(*) AS jours_douteux, min(date) AS debut, max(date) AS fin
+  FROM jours_douteux_eau GROUP BY ALL
 )
 SELECT
   c.annee,
   c.jours::INTEGER                                                    AS jours,
+  coalesce(d.jours_douteux, 0)::INTEGER                               AS jours_douteux,
+  coalesce(d.jours_douteux, 0) = 0                                    AS fiable,
+  d.debut::VARCHAR                                                    AS douteux_debut,
+  d.fin::VARCHAR                                                      AS douteux_fin,
   coalesce(l.jours_vigilance, 0)::INTEGER                             AS jours_vigilance,
   coalesce(l.jours_alerte, 0)::INTEGER                                AS jours_alerte,
   coalesce(l.jours_alerte_renforcee, 0)::INTEGER                      AS jours_alerte_renforcee,
@@ -53,5 +63,6 @@ SELECT
   (SELECT max(date)::VARCHAR FROM restrictions_eau)                   AS derniere_date
 FROM classement c
 LEFT JOIN luynes l USING (annee)
+LEFT JOIN douteux d USING (annee)
 WHERE c.code = '37139'
 ORDER BY c.annee;

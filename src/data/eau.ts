@@ -101,7 +101,13 @@ export const reseauEau: ReseauEau = firstRow(reseauRows as ReseauEau[], 'eau_res
  */
 export interface AnneeRestrictions {
   annee: number;
+  /** Jours fiables sous restriction : un MINIMUM quand « fiable » est faux (jours non fiables exclus). */
   jours: number;
+  /** Jours de l'année où la source est jugée non fiable (arrêté à la date de début erronée). */
+  jours_douteux: number;
+  fiable: boolean;
+  douteux_debut: string | null;
+  douteux_fin: string | null;
   jours_vigilance: number;
   jours_alerte: number;
   jours_alerte_renforcee: number;

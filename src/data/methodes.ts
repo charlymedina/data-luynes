@@ -269,7 +269,7 @@ const METHODES = {
   eau_restrictions: {
     titre: "Jours sous restriction d'eau (sécheresse)",
     source: 'VigiEau, ministère de la Transition écologique (arrêtés préfectoraux de restriction, fichier « Communes en restrictions »)',
-    calcul: `nombre de jours de l'année où au moins une restriction est en vigueur sur la commune, chaque jour étant compté une fois, au niveau le plus strict (vigilance, alerte, alerte renforcée, crise) ; département = moyenne des ${formatCommunes(restrictionsRecentes?.nb_communes ?? 0)} ; série à partir de ${restrictionsEau[0]?.annee ?? ''} (première année avec une restriction recensée dans le département), niveaux moins détaillés avant 2022`,
+    calcul: `nombre de jours de l'année où au moins une restriction est en vigueur sur la commune, chaque jour étant compté une fois, au niveau le plus strict (vigilance, alerte, alerte renforcée, crise) ; département = moyenne des ${formatCommunes(restrictionsRecentes?.nb_communes ?? 0)} ; série à partir de ${restrictionsEau[0]?.annee ?? ''} (première année avec une restriction recensée dans le département), niveaux moins détaillés avant 2022 ; les jours où un arrêté de la source porte une date de début erronée (avant sa signature) sont écartés : les années concernées sont des minimums (« ≥ »). Contrôle : chaque jour doit être couvert par un arrêté préfectoral d'Indre-et-Loire`,
     millesime: restrictionsRecentes?.en_cours ? `${restrictionsRecentes.annee} (année en cours, au ${restrictionsRecentes.derniere_date})` : String(restrictionsRecentes?.annee ?? ''),
   },
   eau_restrictions_calendrier: {

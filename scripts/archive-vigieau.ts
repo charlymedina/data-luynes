@@ -14,6 +14,10 @@
  *  3. le fichier de l'année en cours n'est relu que si sa signature (ETag) a changé depuis la dernière archive.
  * Source injoignable : la construction continue avec l'archive existante.
  *
+ * En plus, la liste des arrêtés préfectoraux d'Indre-et-Loire (ressource « Arrêtés », ≈ 13 Mo) est archivée dans
+ * arretes_37.parquet : elle sert de contrôle indépendant (chaque jour sous restriction doit être couvert par un arrêté)
+ * et repère les arrêtés dont la date de début est manifestement fausse (voir TOLERANCE_DEBUT_AVANT_SIGNATURE_JOURS).
+ *
  * Colonnes de chaque fichier : code (INSEE), date, aep (eau potable), sou (eaux souterraines), sup (eaux superficielles) ;
  * chaque type d'eau vaut le niveau de restriction du jour : vigilance, alerte, alerte_renforcee ou crise.
  */
@@ -35,6 +39,14 @@ const PREMIERE_ANNEE = 2013;
 const DEBUT_COMMUNE = '{"commune":{"code":"';
 /** Les communes d'Indre-et-Loire ont un code INSEE qui commence par « 37 » (le département 37 = les 272 communes). */
 const PREFIXE_DEPARTEMENT = '37';
+/** Archive des arrêtés du département (une ligne par arrêté). */
+const ARRETES_PARQUET = path.join(ARCHIVE_DIR, 'arretes_37.parquet');
+/**
+ * Un arrêté ne peut pas s'appliquer avant d'être signé : si sa date de début précède sa signature de plus de ce nombre
+ * de jours, la date est jugée erronée (cas réel : « Arrêté du 30 juin 2023 » saisi avec un début au 2 juillet 2022, ce qui
+ * faisait durer une « crise » 11 mois). Les jours concernés sont alors signalés comme non fiables dans les requêtes SQL.
+ */
+const TOLERANCE_DEBUT_AVANT_SIGNATURE_JOURS = 31;
 
 interface Manifest {
   /** Années présentes dans l'archive. */
@@ -164,6 +176,39 @@ async function ecrireAnnees(connection: DuckDBConnection, jours: JourRestreint[]
   }
 }
 
+/**
+ * Archive la liste des arrêtés d'Indre-et-Loire (ressource « Arrêtés ») dans arretes_37.parquet, relue seulement si sa
+ * signature (ETag) a changé. Colonne « date_anormale » : début plus de 31 jours avant la signature.
+ */
+async function archiverArretes(connection: DuckDBConnection, liste: Ressource[], manifest: Manifest): Promise<void> {
+  const ressource = liste.find((r) => r.title === 'Arrêtés');
+  if (!ressource) throw new Error('VigiEau : ressource « Arrêtés » introuvable');
+  const actuelle = await signature(ressource.url);
+  if (manifest.signatures.arretes === actuelle && existsSync(ARRETES_PARQUET)) {
+    console.log('= VigiEau arrêtés : archive à jour');
+    return;
+  }
+  console.log('↓ VigiEau arrêtés : lecture du fichier (≈ 13 Mo)');
+  const reponse = await fetch(ressource.url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  if (!reponse.ok) throw new Error(`HTTP ${reponse.status} pour ${ressource.url}`);
+  const tmp = path.join(ARCHIVE_DIR, '_arretes.csv');
+  await writeFile(tmp, Buffer.from(await reponse.arrayBuffer()));
+  try {
+    const selection = `
+      SELECT id, numero, statut,
+             try_cast(date_debut AS DATE) AS date_debut, try_cast(date_signature AS DATE) AS date_signature, try_cast(date_fin AS DATE) AS date_fin,
+             try_cast(date_debut AS DATE) < try_cast(date_signature AS DATE) - INTERVAL ${TOLERANCE_DEBUT_AVANT_SIGNATURE_JOURS} DAY AS date_anormale
+      FROM (SELECT DISTINCT id, numero, statut, date_debut, date_signature, date_fin
+            FROM read_csv('${tmp}', all_varchar = true, ignore_errors = true) WHERE departement = '${PREFIXE_DEPARTEMENT}')
+      ORDER BY date_debut, id`;
+    await copierVersParquet(connection, selection, ARRETES_PARQUET);
+  } finally {
+    await rm(tmp, { force: true });
+  }
+  manifest.signatures.arretes = actuelle;
+  await writeFile(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
+}
+
 const anneeDe = (titre: string): number | undefined => {
   const trouve = /^Communes en restrictions - (\d{4})/.exec(titre);
   return trouve ? Number(trouve[1]) : undefined;
@@ -218,6 +263,9 @@ export async function archiverVigieau(connection: DuckDBConnection): Promise<voi
     manifest.signatures[annee] = actuelle;
     await writeFile(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
   }
+
+  // 3) Arrêtés du département (contrôle indépendant des jours sous restriction).
+  await archiverArretes(connection, liste, manifest);
 }
 
 /** Utilisable seul : `npx tsx scripts/archive-vigieau.ts`. */
