@@ -7,6 +7,7 @@ import anneesRows from './generated/eau_annees.json';
 import pompageResumeRows from './generated/eau_pompage_resume.json';
 import pompageAnneesRows from './generated/eau_pompage_annees.json';
 import pompageOuvragesRows from './generated/eau_pompage_ouvrages.json';
+import reseauRows from './generated/eau_reseau.json';
 import { firstRow } from './rows';
 
 export interface ResumeEau {
@@ -79,3 +80,15 @@ export interface OuvragePompage {
 export const resumePompage: ResumePompage = firstRow(pompageResumeRows as ResumePompage[], 'eau_pompage_resume');
 export const anneesPompage: readonly AnneePompage[] = pompageAnneesRows as AnneePompage[];
 export const ouvragesPompage: readonly OuvragePompage[] = pompageOuvragesRows as OuvragePompage[];
+
+/** Réseau de distribution d'eau de Luynes et autres communes desservies (Hub'eau communes_udi), voir data/sql/eau_reseau.sql. */
+export interface ReseauEau {
+  nom_reseau: string;
+  annee_premiere: number;
+  annee_fin: number;
+  nb_autres_communes: number;
+  autres_communes: string | null;
+  partage_depuis: number | null;
+}
+
+export const reseauEau: ReseauEau = firstRow(reseauRows as ReseauEau[], 'eau_reseau');

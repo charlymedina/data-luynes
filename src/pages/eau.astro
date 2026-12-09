@@ -8,7 +8,7 @@ import RankGauge from '../components/charts/RankGauge.astro';
 import ColumnChart, { type Column } from '../components/charts/ColumnChart.astro';
 import InfoTip from '../components/InfoTip.astro';
 import SourcesMethode from '../components/SourcesMethode.astro';
-import { anneesEau, anneesPompage, LIMITE_NITRATES, ouvragesPompage, resumeEau as r, resumePompage as p } from '../data/eau';
+import { anneesEau, anneesPompage, LIMITE_NITRATES, ouvragesPompage, resumeEau as r, resumePompage as p, reseauEau as reseau } from '../data/eau';
 import { CREDITS_EAU } from '../data/credits';
 import { methode } from '../data/methodes';
 import { formatNumber, formatOneDecimal } from '../lib/format';
@@ -27,6 +27,12 @@ const versus = (luynes: number, dep: number, display: (v: number) => string): Mi
 const nomPropre = (texte: string): string =>
   texte.split(' ').map((mot) => (mot.length <= 3 ? mot : mot[0] + mot.slice(1).toLowerCase())).join(' ');
 const fenetre = `${r.fenetre_debut}-${r.fenetre_fin}`;
+/** « (c'est le cas chaque année depuis 2016, début des données publiées) » ou « (depuis 2019) ». */
+const depuisPartage = reseau.partage_depuis === reseau.annee_premiere
+  ? `c'est le cas chaque année depuis ${reseau.annee_premiere}, début des données publiées`
+  : `depuis ${reseau.partage_depuis}`;
+/** Le réseau porte le nom de Fondettes sans desservir cette commune : on le précise pour éviter la confusion. */
+const nomTrompeur = reseau.nom_reseau.includes('FONDETTES') && !(reseau.autres_communes ?? '').includes('Fondettes');
 
 const colonnes: Column[] = anneesEau.map((a) => ({
   label: `’${String(a.annee).slice(2)}`,
@@ -82,6 +88,7 @@ const pctLimite = (v: number): number => Math.min(100, (100 * v) / LIMITE_NITRAT
     <h2 id="controles-titre" class={titreH2}>Contrôlée toute l'année</h2>
     <p class="mt-4 max-w-2xl text-ink-2">
       Nombre de prélèvements analysés chaque année sur le réseau qui alimente Luynes.{' '}
+      {reseau.nb_autres_communes > 0 && <>Ce réseau, appelé « {reseau.nom_reseau} », est partagé avec {reseau.autres_communes} ({depuisPartage}){nomTrompeur ? ' ; malgré son nom, il ne dessert pas Fondettes' : ''}.{' '}</>}
       {anneesNonConformes.length > 0 ? <>En orange, les années où au moins un prélèvement a dépassé une limite sanitaire ({anneesNonConformes.join(', ')}).</> : 'Aucun dépassement de limite sanitaire sur la période.'}
     </p>
     <div class:list={['mt-8', carte]}>

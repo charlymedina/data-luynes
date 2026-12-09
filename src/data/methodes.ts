@@ -14,7 +14,7 @@ import { cantinesEcoles, ipsEtablissements, mediatheque, resumeEquipements, sess
 import { anneesEnergie, resumeEnergie } from './energie';
 import { dernierDe, participations, resumeElections } from './elections';
 import { periodeDelinquance } from './delinquance';
-import { resumeEau, resumePompage } from './eau';
+import { reseauEau, resumeEau, resumePompage } from './eau';
 import { resumeConstruction } from './construction';
 import { appelsOffres, comparaison, conseil, premiereNotification, premierePublication } from './budget-vie-municipale';
 import { periodesEquipements, resumeSport } from './sport';
@@ -527,7 +527,11 @@ const METHODES = {
   eau_prelevements: {
     titre: "Prélèvements d'eau",
     source: HUBEAU,
-    calcul: "nombre d'échantillons d'eau prélevés sur le réseau qui alimente Luynes et analysés par le contrôle sanitaire, par année",
+    calcul: `nombre d'échantillons d'eau prélevés sur le réseau qui alimente Luynes et analysés par le contrôle sanitaire, par année${
+      reseauEau.nb_autres_communes > 0
+        ? ` ; ce réseau (« ${reseauEau.nom_reseau} ») dessert aussi ${reseauEau.autres_communes} (table « communes desservies » de Hub'eau, ${reseauEau.partage_depuis}-${reseauEau.annee_fin}) : les résultats publiés pour Luynes sont ceux de tout le réseau`
+        : ''
+    }`,
     millesime: `${resumeEau.annee_debut}-${resumeEau.annee_fin}`,
   },
   eau_nitrates: {
