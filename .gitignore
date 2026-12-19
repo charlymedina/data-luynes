@@ -18,3 +18,7 @@ src/data/generated/
 
 # Fichiers temporaires d'une archive interrompue
 data/archive/**/*.tmp
+
+# Secrets (variantes)
+.env.*
+.dev.vars*
