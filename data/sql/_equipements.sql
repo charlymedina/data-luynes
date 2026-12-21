@@ -24,11 +24,12 @@ lignes AS (
 )
 SELECT * FROM lignes WHERE annee = (SELECT max(annee) FROM lignes);
 
--- 3) Populations utilisées pour les taux « pour 1 000 habitants » (populations légales, API Géo).
+-- 3) Populations utilisées pour les taux « pour 1 000 habitants » (dernières populations légales INSEE,
+--    vue communes_37 de _departement.sql).
 CREATE OR REPLACE VIEW populations_equipements AS
-SELECT 'Luynes' AS territoire, population FROM read_json('data/raw/commune.json')
+SELECT 'Luynes' AS territoire, population FROM communes_37 WHERE est_luynes
 UNION ALL
-SELECT 'Indre-et-Loire', sum(population) FROM read_json('data/raw/communes_37.json');
+SELECT 'Indre-et-Loire', sum(population) FROM communes_37;
 
 -- 4) Élèves des écoles (maternelles et élémentaires, publiques et privées) à chaque rentrée.
 --    Les effectifs de Luynes sont filtrés en amont sur le nom de la commune (le code « commune » de ce

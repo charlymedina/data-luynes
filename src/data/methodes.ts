@@ -76,9 +76,9 @@ const POPULATION_DGFIP = `population retenue par la DGFiP (${formatNumber(resume
 const METHODES = {
   population: {
     titre: 'Habitants',
-    source: 'INSEE, recensement de la population',
-    calcul: 'population municipale (les personnes dont la résidence habituelle est à Luynes)',
-    millesime: `${faits.annee_derniere}, en vigueur au 1er janvier ${faits.annee_derniere + 3}`,
+    source: 'INSEE, populations légales (recensement de la population), via l’API Melodi',
+    calcul: 'population municipale la plus récente publiée par l’INSEE (les personnes dont la résidence habituelle est à Luynes) ; la même valeur sert pour la densité, les classements et les taux par habitant',
+    millesime: String(commune.annee_population),
   },
   multiplie_1968: {
     titre: 'Évolution depuis 1968',
@@ -112,9 +112,9 @@ const METHODES = {
   },
   densite: {
     titre: 'Densité',
-    source: 'INSEE (population) et IGN (surface), via l’API Géo',
-    calcul: `population municipale divisée par la surface IGN ; « Indre-et-Loire » = tous les habitants du département divisés par toute sa surface (${formatNumber(rang.densite_departement)} hab./km²)`,
-    millesime: String(faits.annee_derniere),
+    source: 'INSEE (populations légales, API Melodi) et IGN (surface, via l’API Géo)',
+    calcul: `dernière population municipale légale divisée par la surface IGN ; « Indre-et-Loire » = tous les habitants du département divisés par toute sa surface (${formatNumber(rang.densite_departement)} hab./km²)`,
+    millesime: String(commune.annee_population),
   },
   monuments: {
     titre: 'Monuments historiques',
@@ -395,15 +395,15 @@ const METHODES = {
   },
   rang_population: {
     titre: 'Rang en population',
-    source: 'INSEE, populations légales, via l’API Géo',
-    calcul: `population municipale ; rang parmi les ${formatCommunes(rang.nb_communes)} (1 = la plus peuplée)`,
-    millesime: String(faits.annee_derniere),
+    source: 'INSEE, populations légales (API Melodi)',
+    calcul: `dernière population municipale légale de chaque commune, même année pour toutes ; rang parmi les ${formatCommunes(rang.nb_communes)} (1 = la plus peuplée)`,
+    millesime: String(commune.annee_population),
   },
   densite_communes: {
     titre: 'Densité des communes',
-    source: 'INSEE (population) et IGN (surface), via l’API Géo',
+    source: 'INSEE (populations légales, API Melodi) et IGN (surface, via l’API Géo)',
     calcul: 'habitants divisés par la surface de chaque commune, rangées de la plus dense à la moins dense (échelle logarithmique)',
-    millesime: String(faits.annee_derniere),
+    millesime: String(commune.annee_population),
   },
   zone_inondable: {
     titre: 'Zone inondable',
@@ -634,7 +634,7 @@ const METHODES = {
   mediatheque_prets: {
     titre: 'Prêts de la médiathèque',
     source: SLL,
-    calcul: "prêts de documents de l'année (livres, CD, DVD…) déclarés par la médiathèque municipale ; « par habitant » = prêts divisés par la population municipale de Luynes (API Géo) ; emprunteurs en % = emprunteurs actifs divisés par la même population",
+    calcul: "prêts de documents de l'année (livres, CD, DVD…) déclarés par la médiathèque municipale ; « par habitant » = prêts divisés par la dernière population municipale légale de Luynes (INSEE) ; emprunteurs en % = emprunteurs actifs divisés par la même population",
     millesime: `enquête ${mediatheque?.annee ?? 'la plus récente'} (année lue dans la description du jeu)`,
   },
   mediatheque_collections: {

@@ -13,7 +13,10 @@ export interface Commune {
   nom: string;
   code_insee: string;
   code_postal: string;
+  /** Dernière population légale INSEE (population municipale) */
   population: number;
+  /** Année de cette population (identique au dernier point de la série historique, vérifié par les tests) */
+  annee_population: number;
   surface_km2: number;
   densite_hab_km2: number;
   departement: string;

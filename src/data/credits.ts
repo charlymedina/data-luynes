@@ -4,7 +4,13 @@ import type { FooterSource } from '../components/SiteFooter.astro';
 const API_GEO: FooterSource = {
   nom: 'API Géo',
   url: 'https://geo.api.gouv.fr',
-  detail: 'populations légales INSEE et contours IGN — Licence Ouverte 2.0',
+  detail: 'liste, surfaces et contours des communes (IGN) — Licence Ouverte 2.0',
+};
+
+const INSEE_POPULATIONS_LEGALES: FooterSource = {
+  nom: 'INSEE — populations légales (API Melodi, populations de référence)',
+  url: 'https://catalogue-donnees.insee.fr/fr/catalogue/recherche/DS_POPULATIONS_REFERENCE',
+  detail: 'population municipale la plus récente de chaque commune — Licence Ouverte 2.0',
 };
 
 const INSEE_RECENSEMENT: FooterSource = {
@@ -313,23 +319,23 @@ const TOURS_MOBILIER: FooterSource = {
   detail: 'points d’apport volontaire (verre, textile), bancs publics — Licence Ouverte 2.0',
 };
 
-export const CREDITS_QUOTIDIEN: readonly FooterSource[] = [ARCEP_FIBRE, GEODAE, COVOITURAGE_RPC, TOURS_MOBILIER, LA_POSTE_BOITES, API_GEO, OPENFREEMAP];
-export const CREDITS_NATURE: readonly FooterSource[] = [INPN_ZONAGES, RPG_IGN, INAO_AIRES, GBIF_OBSERVATIONS, API_GEO, OPENFREEMAP];
-export const CREDITS_RUES: readonly FooterSource[] = [BAN, API_GEO, OPENFREEMAP];
-export const CREDITS_SPORT: readonly FooterSource[] = [INJEP_LICENCES, RES_SPORT, API_GEO, OPENFREEMAP];
+export const CREDITS_QUOTIDIEN: readonly FooterSource[] = [ARCEP_FIBRE, GEODAE, COVOITURAGE_RPC, TOURS_MOBILIER, LA_POSTE_BOITES, INSEE_POPULATIONS_LEGALES, API_GEO, OPENFREEMAP];
+export const CREDITS_NATURE: readonly FooterSource[] = [INPN_ZONAGES, RPG_IGN, INAO_AIRES, GBIF_OBSERVATIONS, INSEE_POPULATIONS_LEGALES, API_GEO, OPENFREEMAP];
+export const CREDITS_RUES: readonly FooterSource[] = [BAN, INSEE_POPULATIONS_LEGALES, API_GEO, OPENFREEMAP];
+export const CREDITS_SPORT: readonly FooterSource[] = [INJEP_LICENCES, RES_SPORT, INSEE_POPULATIONS_LEGALES, API_GEO, OPENFREEMAP];
 export const CREDITS_EAU: readonly FooterSource[] = [HUBEAU_EAU, HUBEAU_PRELEVEMENTS, VIGIEAU];
 export const CREDITS_CONSTRUCTION: readonly FooterSource[] = [SDES_SITADEL, SDES_RPLS];
 export const CREDITS_ELECTIONS: readonly FooterSource[] = [ELECTIONS_AGREGEES, MUNICIPALES_2026];
 export const CREDITS_DELINQUANCE: readonly FooterSource[] = [SSMSI];
-export const CREDITS_EQUIPEMENTS: readonly FooterSource[] = [INSEE_BPE, DREES_APL, EDUCATION_NATIONALE, BIBLIOTHEQUES, MA_CANTINE, API_GEO];
-export const CREDITS_ENERGIE: readonly FooterSource[] = [AGENCE_ORE, ODRE_SOLAIRE, SDES_PARC, IRVE, API_GEO];
-export const CREDITS_ACCIDENTS: readonly FooterSource[] = [ONISR_BAAC, API_GEO, OPENFREEMAP];
-export const CREDITS_BUDGET: readonly FooterSource[] = [DGFIP_COMPTES, DGFIP_BALANCES, DECP, DECP_ENRICHIES, BOAMP, RNE, INSEE_RECENSEMENT, API_GEO];
-export const CREDITS_REVENUS: readonly FooterSource[] = [INSEE_REVENUS_EMPLOI, DGFIP_IRCOM, CAF, API_GEO];
-export const CREDITS_IMMOBILIER: readonly FooterSource[] = [DVF, CARTE_LOYERS, ADEME_DPE, API_GEO, OPENFREEMAP];
-export const CREDITS_PATRIMOINE: readonly FooterSource[] = [MERIMEE, PALISSY, BD_TOPO, INSEE_LOGEMENTS, GEORISQUES, PPRI_DDT, API_GEO, OPENFREEMAP];
-export const CREDITS_TERRITOIRE: readonly FooterSource[] = [API_GEO];
-export const CREDITS_POPULATION: readonly FooterSource[] = [TOURS_METROPOLE, INSEE_RECENSEMENT, API_GEO];
+export const CREDITS_EQUIPEMENTS: readonly FooterSource[] = [INSEE_BPE, DREES_APL, EDUCATION_NATIONALE, BIBLIOTHEQUES, MA_CANTINE, INSEE_POPULATIONS_LEGALES, API_GEO];
+export const CREDITS_ENERGIE: readonly FooterSource[] = [AGENCE_ORE, ODRE_SOLAIRE, SDES_PARC, IRVE, INSEE_POPULATIONS_LEGALES, API_GEO];
+export const CREDITS_ACCIDENTS: readonly FooterSource[] = [ONISR_BAAC, INSEE_POPULATIONS_LEGALES, API_GEO, OPENFREEMAP];
+export const CREDITS_BUDGET: readonly FooterSource[] = [DGFIP_COMPTES, DGFIP_BALANCES, DECP, DECP_ENRICHIES, BOAMP, RNE, INSEE_RECENSEMENT, INSEE_POPULATIONS_LEGALES, API_GEO];
+export const CREDITS_REVENUS: readonly FooterSource[] = [INSEE_REVENUS_EMPLOI, DGFIP_IRCOM, CAF, INSEE_POPULATIONS_LEGALES, API_GEO];
+export const CREDITS_IMMOBILIER: readonly FooterSource[] = [DVF, CARTE_LOYERS, ADEME_DPE, INSEE_POPULATIONS_LEGALES, API_GEO, OPENFREEMAP];
+export const CREDITS_PATRIMOINE: readonly FooterSource[] = [MERIMEE, PALISSY, BD_TOPO, INSEE_LOGEMENTS, GEORISQUES, PPRI_DDT, INSEE_POPULATIONS_LEGALES, API_GEO, OPENFREEMAP];
+export const CREDITS_TERRITOIRE: readonly FooterSource[] = [INSEE_POPULATIONS_LEGALES, API_GEO];
+export const CREDITS_POPULATION: readonly FooterSource[] = [TOURS_METROPOLE, INSEE_RECENSEMENT, INSEE_POPULATIONS_LEGALES, API_GEO];
 
 /**
  * Accueil : union automatique des sources de tous les thèmes (sans doublon, hors fond de carte),

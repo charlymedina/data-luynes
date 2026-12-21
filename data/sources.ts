@@ -84,6 +84,16 @@ async function melodiCommunes37(): Promise<string> {
   return `${MELODI}/DS_RP_POPULATION_PRINC?${geo}&SEX=_T&AGE=_T&AGE=Y_LT20&AGE=Y_GE65&maxResult=10000`;
 }
 
+/**
+ * Populations légales les plus récentes (population municipale, « PMUN ») des 272 communes d'Indre-et-Loire,
+ * en un seul appel : c'est la population affichée partout sur le site (accueil, densité, classements, taux).
+ */
+async function populationsLegales37(): Promise<string> {
+  const communes = JSON.parse(await readFile('data/raw/communes_37.json', 'utf8')) as { code: string }[];
+  const geo = communes.map((c) => `GEO=COM-${c.code}`).join('&');
+  return `${MELODI}/DS_POPULATIONS_REFERENCE?${geo}&POPREF_MEASURE=PMUN&maxResult=10000`;
+}
+
 const GEORISQUES = 'https://georisques.gouv.fr/api/v1';
 /** API tabulaire data.gouv sur la base Mérimée (monuments historiques), filtrable sans télécharger les 100 Mo. */
 const MERIMEE = 'https://tabular-api.data.gouv.fr/api/resources/3a52af4a-f9da-4dcc-8110-b07774dfb3bc/data/';
@@ -235,6 +245,11 @@ export const SOURCES: readonly Source[] = [
     id: 'communes_37',
     description: "Toutes les communes d'Indre-et-Loire (API Géo)",
     url: `${GEO_API}/departements/37/communes?fields=nom,code,population,surface,centre,codeEpci`,
+  },
+  {
+    id: 'populations_legales_37',
+    description: "Populations légales les plus récentes des communes d'Indre-et-Loire (INSEE, populations de référence)",
+    url: populationsLegales37,
   },
 
   {

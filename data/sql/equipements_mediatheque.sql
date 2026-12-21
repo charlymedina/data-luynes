@@ -1,5 +1,5 @@
 -- La médiathèque de Luynes : activité, collections et ouverture (une ligne), avec les taux ramenés à la population.
--- « Prêts par habitant » = prêts de l'année ÷ population légale de Luynes (API Géo).
+-- « Prêts par habitant » = prêts de l'année ÷ dernière population légale de Luynes (INSEE, vue communes_37).
 -- Résultat : src/data/generated/equipements_mediatheque.json
 SELECT
   m.*,

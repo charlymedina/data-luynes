@@ -6,14 +6,22 @@ FROM commune
 WHERE code_insee <> '37139' OR population NOT BETWEEN 1000 AND 50000
 
 UNION ALL
-SELECT 'population : la dernière population du recensement diffère de celle de l''API Géo'
+-- La population affichée (accueil, Territoire : commune.json, populations légales INSEE) doit être exactement
+-- le dernier point de la série historique (Tours Métropole), même valeur ET même année.
+SELECT 'population : la population affichée (commune) diffère du dernier point de la série historique'
 FROM population_faits, commune
 WHERE population_faits.population_derniere <> commune.population
+   OR population_faits.annee_derniere <> commune.annee_population
+
+UNION ALL
+-- Le graphique des densités du département doit montrer la même population pour Luynes.
+SELECT 'territoire : la population de Luynes dans la liste du département diffère de celle affichée'
+FROM territoire_communes, commune
+WHERE territoire_communes.est_luynes AND territoire_communes.population <> commune.population
 
 UNION ALL
 SELECT 'territoire : Luynes absente de la liste des communes du département'
 WHERE (SELECT count(*) FROM territoire_communes WHERE est_luynes) <> 1
-
 UNION ALL
 SELECT 'immobilier : plus de ventes localisées que de ventes'
 FROM immobilier_resume
